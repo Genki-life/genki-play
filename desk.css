@@ -1,0 +1,57 @@
+@font-face{font-family:Fred;src:url(fonts/fred.woff2);font-weight:300 700;font-display:swap}
+.deskBrand,.deskReady .lobby-stage,#deskTip[hidden]{display:none}
+#workstation{position:fixed;inset:0}
+#deskTip,.deskPrivacy{position:fixed;color:white;background:#241e37d9;pointer-events:none;border-radius:24px;padding:7px 15px;font-size:14px}
+#deskTip{transform:translate(-50%,-130%);z-index:3}
+.deskPrivacy{bottom:12px;left:16px;font-size:12px}
+body:has(.deskReady.active) .topbar{--ink:#211e2c}
+body:has(.deskReady.active) #btnHome>span:not(.deskBrand){display:none}
+body:has(.deskReady.active) .deskBrand{display:flex;align-items:center;font:660 27px/1 Fred,sans-serif;letter-spacing:-1px}
+.deskBrand img{width:36px;margin-right:5px}
+.deskBrand span{color:#7651e8}
+body:has(.deskReady.active) :is(#btnHome,.topbar .px-btn){
+ padding:5px 13px;background:#fffbf1;border:2px solid var(--ink);box-shadow:0 3px var(--ink);border-radius:32px;min-height:46px;color:var(--ink);font:700 15px system-ui}
+body:has(.deskReady.active) .topbar .icon-only{width:46px;padding:0}
+#deskPanel{--ink:#211e2c;color:var(--ink);width:1000px;height:590px;position:fixed;inset:0 auto auto 0;transform-origin:0 0;overflow:hidden;background:#fffbf1;border-radius:10px;font:650 24px/1.35 system-ui}
+#deskPanel button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+#deskPanel button:focus-visible{outline:5px solid #eb4628;outline-offset:3px}
+#deskPanel svg{display:block;width:100%}
+.feature{height:345px;background:#cbbdff;position:relative;border-bottom:4px solid var(--ink);overflow:hidden}
+.feature .lead{position:relative;z-index:1;padding:23px 40px;pointer-events:none}
+.feature .lead button{pointer-events:auto}
+.feature .week{font-size:25px}
+.feature h1{font:950 78px/1.1 system-ui;letter-spacing:-2px;margin:6px 0}
+.feature p{font:650 25px/1.35 system-ui;margin:8px 0 20px}
+#deskPanel .go{background:#bdff56;font:850 31px system-ui;padding:9px 32px;border:4px solid;border-radius:50px;box-shadow:0 5px var(--ink)}
+.feature .secs{margin-left:12px;font-size:23px}
+.feature .tabby{position:absolute;width:463px;right:22px;bottom:0}
+.library{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:75px;font-size:31px}
+#deskPanel .library button{font-size:23px}
+.gameShelf{display:flex;gap:17px;padding:0 29px}
+#deskPanel .gameShelf button{position:relative;overflow:hidden;border:3px solid var(--ink);border-radius:24px;flex:1;height:139px;box-shadow:0 4px var(--ink);text-align:left;padding-left:15px;transition:transform .18s}
+.gameShelf strong{display:block;position:relative;font-size:29px;font-weight:900}
+.gameShelf span{display:block;position:relative;font-size:19px;margin-top:9px}
+#deskPanel .gameShelf svg{position:absolute;width:155px;bottom:0;right:-18px}
+#deskPanel .gameShelf .shelf1{background:#ffb994}
+#deskPanel .gameShelf .shelf2{background:#a7e6cf}
+#deskPanel .gameShelf .shelf3{background:#f7accb}
+.gameShelf button:hover,.go:hover{transform:translateY(-4px)}
+@media(max-width:580px){
+body:has(.deskReady.active) .topbar{left:6px;right:6px;gap:4px}
+body:has(.deskReady.active) .deskBrand{font-size:20px}
+body:has(.deskReady.active) :is(#btnHome,.topbar .px-btn){font-size:12px;padding:4px 7px;min-height:39px;gap:4px}
+.deskBrand img{width:26px}
+#deskPanel{height:auto;inset:50% auto auto 50%;transform:translate(-50%,-50%)!important;width:94vw;border:6px solid var(--ink);border-radius:18px;box-shadow:0 0 0 6px #8874b5}
+.feature{height:49vw}.feature .lead{padding:3vw}
+.feature h1{font-size:9vw;margin:1vw 0;letter-spacing:-1px}
+.feature .week,.feature .secs{font-size:3.5vw}
+.feature p{font-size:3.2vw;margin:2vw 0 3vw}
+.feature .tabby{width:40vw;right:-1vw}
+#deskPanel .go{font-size:4vw;padding:1vw 3vw;border-width:2px}
+.library{font-size:4vw;padding:0 2vw;height:10vw}
+#deskPanel .library button{font-size:3.5vw}
+.gameShelf{gap:1vw;padding:0 1.5vw 3vw}
+#deskPanel .gameShelf button{height:36vw;border-radius:3vw;border-width:2px;padding:0;text-align:center}
+#deskPanel .gameShelf svg{position:static;width:80%;margin:auto}
+.gameShelf strong{font-size:4vw}.gameShelf span{font-size:2.9vw;margin:1vw 0}
+}
