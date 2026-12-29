@@ -1,4 +1,4 @@
-# 工位续命游乐场 · Genki Web Demo
+# Genkiplay工位小游戏 · Genki Web Demo
 
 面向电脑前疲倦打工人的 4 个 30 秒前置互动小游戏 Demo（纯前端、零上传、本地摄像头体感识别 + 键鼠兜底）。
 

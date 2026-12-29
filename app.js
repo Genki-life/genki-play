@@ -1,4 +1,4 @@
-// 工位续命游乐场 · Genki 像素办公室 (Retro Pixel Art Edition)
+// Genkiplay工位小游戏 · Genki 像素办公室 (Retro Pixel Art Edition)
 (() => {
   const $ = (id) => document.getElementById(id);
   const PA = window.PixelArt;
@@ -1218,7 +1218,7 @@
       headline = `你刚暴揍了老板 ${state.hits} 拳！`;
       emojiRow = "🥊" + "💥".repeat(Math.min(5, Math.max(1, Math.floor(state.hits / 6)))) + "🔥";
       stats = [`出拳 ${state.hits} 次`, `活动 35s`];
-      state.shareText = `我刚在「工位续命游乐场」暴揍老板 ${state.hits} 拳 ${emojiRow}，击败 ${pct}% 的带薪摸鱼党，顺手松开了斜方肌。`;
+      state.shareText = `我刚在「Genkiplay工位小游戏」暴揍老板 ${state.hits} 拳 ${emojiRow}，击败 ${pct}% 的带薪摸鱼党，顺手松开了斜方肌。`;
     } else if (cfg.id === "blame") {
       headline = `你成功顶飞了 ${state.deflects} 口锅！`;
       emojiRow = "🍳" + "🛡️".repeat(Math.min(5, Math.max(1, Math.floor(state.deflects / 2)))) + "✨";
