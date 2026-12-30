@@ -2,8 +2,8 @@
 
 > **版本**：v1.0（前置引流活动页 · 像素办公室版）  
 > **更新日期**：2026-12-29  
-> **线上体验**：https://genki-life.github.io/genki-mini-games/  
-> **代码仓库**：https://github.com/Genki-life/genki-mini-games  
+> **线上体验**：https://genki-life.github.io/genki-play/  
+> **代码仓库**：https://github.com/Genki-life/genki-play  
 > **关联产品**：Genki Web 简化版（对标 Bend 极简拉伸/轻运动微习惯工具）
 
 ---

@@ -1,6 +1,6 @@
 # GenkiPlay · Pixel Art
 
-[下载可试玩的单文件预览](https://github.com/Genki-life/genki-mini-games/raw/refs/heads/pixel-art/pixel-art.html) · [查看首页源码](index.html)
+[下载可试玩的单文件预览](https://github.com/Genki-life/genki-play/raw/refs/heads/pixel-art/pixel-art.html) · [查看首页源码](index.html)
 
 下载后用 Chrome 打开 `pixel-art.html`。点击 PLAY NOW 进入本周游戏，也可以从 Archive 选择 Practice 试玩往期游戏。排行榜和连续打卡使用演示数据。
 
