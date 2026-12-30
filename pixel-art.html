@@ -1,0 +1,5527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenkiPlay · Pixel Art</title>
+  <style>
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap");
+
+:root {
+  --sky: #87c9e8;
+  --sky-light: #bfe6f7;
+  --cream: #fff3d6;
+  --cream-mid: #f2dfb6;
+  --cream-dark: #dcc294;
+  --wood: #b77b50;
+  --wood-light: #d69f71;
+  --wood-dark: #8a5634;
+  --plant: #76aa68;
+  --plant-light: #9cd189;
+  --plant-dark: #4b7841;
+  --ink: #382d32;
+  --ink-soft: #5f4f56;
+  --sun: #ffd45a;
+  --sun-dark: #d69b2b;
+  --coral: #ef715e;
+  --coral-dark: #be4939;
+  --purple: #a595d9;
+  --purple-dark: #7464ab;
+  --teal: #5bc0b4;
+  --pixel-num: "Silkscreen", "Press Start 2P", monospace;
+  --pixel-title: "Silkscreen", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --body-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: var(--body-font);
+  overflow-x: hidden;
+}
+
+.px-icon {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Pixel Scene Wipe Transition */
+.pixel-wipe {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s steps(4);
+}
+.pixel-wipe.active {
+  opacity: 1;
+}
+
+/* Floating Top Bar (minimal, unobtrusive) */
+.topbar {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 60;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.topbar > * {
+  pointer-events: auto;
+}
+
+.brand-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-weight: 800;
+  font-size: 15px;
+  box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 var(--cream-dark);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.brand-plaque:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.brand-tag {
+  font-family: var(--pixel-num);
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--plant);
+  color: var(--cream);
+  padding: 2px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tactile Pixel Button Kit */
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--body-font);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 7px 12px;
+  box-shadow: 0 4px 0 var(--ink), inset 0 -2px 0 var(--cream-dark);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+}
+
+.px-btn:hover {
+  filter: brightness(1.04);
+}
+
+.px-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.px-btn.icon-only {
+  padding: 7px 9px;
+}
+
+.px-btn.coral {
+  background: var(--coral);
+  color: var(--cream);
+  box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 var(--coral-dark);
+}
+
+.px-btn.sun {
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 var(--sun-dark);
+}
+
+.px-btn.plant {
+  background: var(--plant);
+  color: var(--cream);
+  box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 var(--plant-dark);
+}
+
+.px-btn.purple {
+  background: var(--purple);
+  color: var(--cream);
+  box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 var(--purple-dark);
+}
+
+.px-btn.wood {
+  background: var(--wood);
+  color: var(--cream);
+  box-shadow: 0 4px 0 var(--ink), inset 0 -3px 0 var(--wood-dark);
+}
+
+.px-btn.lg {
+  font-size: 15px;
+  padding: 11px 18px;
+}
+
+.cam-dot {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ink);
+  background: #a59da1;
+  border-radius: 1px;
+}
+.cam-dot.on {
+  background: var(--plant-light);
+}
+.cam-dot.err {
+  background: var(--coral);
+}
+
+/* Views */
+.view {
+  display: none;
+}
+.view.active {
+  display: block;
+}
+
+/* ============================
+   VIEW 1: FULLSCREEN PIXEL OFFICE LOBBY
+   ============================ */
+.lobby-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #5ba9d6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.office-viewport {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  height: min(100vh, 56.25vw);
+  max-width: 100vw;
+  max-height: 100vh;
+  box-shadow: 0 0 0 4px var(--ink);
+}
+
+#officeCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Subtle bottom privacy ticker */
+.lobby-footer-note {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 243, 214, 0.94);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 40;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* Interactive floating wooden plaques anchored over the 4 zones */
+.zone-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+
+.zone-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 var(--ink), inset 0 -2px 0 var(--cream-dark);
+  animation: gentleFloat 2.6s ease-in-out infinite;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.zone-anchor[data-game="punch"] .zone-plaque { border-color: var(--ink); background: #ffe4dc; animation-delay: 0s; }
+.zone-anchor[data-game="blame"] .zone-plaque { background: #fff0c2; animation-delay: -0.6s; }
+.zone-anchor[data-game="stretch"] .zone-plaque { background: #dff2d5; animation-delay: -1.2s; }
+.zone-anchor[data-game="calm"] .zone-plaque { background: #ebe5fa; animation-delay: -1.8s; }
+
+.zone-anchor:hover .zone-plaque,
+.zone-anchor.open .zone-plaque,
+.zone-anchor:focus-within .zone-plaque {
+  animation-play-state: paused;
+  transform: translateY(-3px) scale(1.04);
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Hover / tap parchment popup */
+.zone-popover {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 10px);
+  width: 224px;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 12px;
+  box-shadow: 0 5px 0 var(--ink);
+  text-align: left;
+  z-index: 50;
+}
+
+.zone-anchor:hover .zone-popover,
+.zone-anchor.open .zone-popover,
+.zone-anchor:focus-within .zone-popover {
+  display: block;
+  animation: popIn 0.14s steps(3);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.zone-popover::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: var(--cream);
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+
+.zone-pop-desc {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.zone-pop-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.zone-pop-meta .num {
+  font-family: var(--pixel-num);
+  color: var(--ink);
+}
+
+/* Mobile fallback card drawer below office canvas */
+@media (max-width: 760px) {
+  .lobby-stage {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: 62px;
+    padding-bottom: 48px;
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+  .office-viewport {
+    width: 100vw;
+    height: 56.25vw;
+  }
+  .zone-plaque {
+    padding: 3px 6px;
+    font-size: 11px;
+    border-width: 2px;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .zone-popover {
+    position: fixed;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 46px;
+    transform: translateX(-50%);
+    width: calc(100vw - 32px);
+    max-width: 340px;
+  }
+  .zone-popover::after {
+    display: none;
+  }
+  .lobby-footer-note {
+    font-size: 10px;
+    white-space: normal;
+    max-width: 94vw;
+    text-align: center;
+  }
+}
+
+/* Shared Cream Paper Scene Backdrop for subviews */
+.subview-bg {
+  min-height: 100vh;
+  padding: 68px 18px 36px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(183, 123, 80, 0.06) 0px,
+      rgba(183, 123, 80, 0.06) 24px,
+      transparent 24px,
+      transparent 48px
+    ),
+    linear-gradient(180deg, #b8e1f5 0%, #f7ebd0 52%, #e6d1ad 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================
+   VIEW 2: MATCHMAKING PANEL
+   ============================ */
+.paper-panel {
+  width: 100%;
+  max-width: 580px;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  padding: 26px 22px;
+  box-shadow: 0 8px 0 var(--ink), inset 0 -4px 0 var(--cream-dark);
+  text-align: center;
+}
+
+.paper-panel h2 {
+  margin: 8px 0 4px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.panel-sub {
+  margin: 0 0 18px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.px-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 8px;
+  border: 4px solid var(--cream-dark);
+  border-top-color: var(--coral);
+  border-right-color: var(--sun);
+  border-radius: 2px;
+  animation: pxSpin 0.8s steps(8) infinite;
+}
+
+.px-spinner.done {
+  animation: none;
+  background: var(--plant);
+  border-color: var(--ink);
+  color: var(--cream);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 18px;
+}
+
+@keyframes pxSpin {
+  to { transform: rotate(360deg); }
+}
+
+.match-vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.fighter-slot {
+  flex: 1;
+  background: var(--cream-mid);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 14px 10px;
+  box-shadow: inset 0 -3px 0 var(--cream-dark);
+}
+
+.fighter-avatar {
+  font-size: 34px;
+  margin-bottom: 4px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fighter-name {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.fighter-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--coral-dark);
+  margin-top: 3px;
+}
+
+.vs-stamp {
+  font-family: var(--pixel-num);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--coral);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.mask-picker {
+  background: #fff9eb;
+  border: 2px dashed var(--wood);
+  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.mask-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.mask-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mask-chip {
+  background: var(--cream);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.mask-chip.selected {
+  background: var(--sun);
+}
+
+.upload-mask-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--plant-dark);
+  background: #e1f2d8;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.gate-hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.link-btn {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ============================
+   VIEW 3: GAME ARENA (PIXEL STAGE)
+   ============================ */
+.arena-shell {
+  min-height: 100vh;
+  padding: 62px 16px 24px;
+  background: var(--cream-mid);
+  background-image:
+    linear-gradient(rgba(56, 45, 50, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 45, 50, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.arena-shell[data-theme="punch"] { background-color: #f4d8cf; }
+.arena-shell[data-theme="blame"] { background-color: #f6e7c1; }
+.arena-shell[data-theme="stretch"] { background-color: #dcead3; }
+.arena-shell[data-theme="calm"] { background-color: #e4def2; }
+
+.arena-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.arena-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hud-center-box {
+  background: var(--ink);
+  color: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 6px 20px;
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(56, 45, 50, 0.35);
+}
+
+.hud-timer {
+  font-family: var(--pixel-num);
+  font-size: 28px;
+  line-height: 1.05;
+  color: var(--sun);
+}
+
+.hud-game-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cream-mid);
+}
+
+.hud-score-box {
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 6px 14px;
+  text-align: right;
+  min-width: 102px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.score-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.score-num {
+  font-family: var(--pixel-num);
+  font-size: 22px;
+  color: var(--coral);
+}
+
+.arena-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(270px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .arena-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-frame {
+  position: relative;
+  background: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 7px 0 var(--ink);
+}
+
+#webcamVideo {
+  display: none;
+}
+
+#stageCanvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.stage-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  font-weight: 900;
+  font-size: 13px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.stage-banner.green { background: var(--plant); color: var(--cream); }
+.stage-banner.red { background: var(--coral); color: var(--cream); }
+.stage-banner.amber { background: var(--sun); color: var(--ink); }
+
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--wood);
+  color: var(--cream);
+  border-top: 3px solid var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mode-pill {
+  background: var(--ink);
+  color: var(--sun);
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.sens-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sens-label input {
+  width: 82px;
+  accent-color: var(--sun);
+}
+
+/* Opponent Panel */
+.opponent-panel {
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 7px 0 var(--ink), inset 0 -4px 0 var(--cream-dark);
+}
+
+.opp-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.opp-face-wrap {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: var(--cream-mid);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.opp-face-wrap.shake {
+  animation: shakeHit 0.28s steps(4);
+}
+
+@keyframes shakeHit {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
+.opp-face-emoji {
+  font-size: 32px;
+}
+
+.opp-face-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.opp-hit-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(239, 113, 94, 0.65);
+}
+
+.opp-name {
+  font-weight: 900;
+  font-size: 15px;
+}
+
+.opp-status {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wood-dark);
+}
+
+/* Segmented Pixel Energy Bars */
+.meter-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.meter-head span:last-child {
+  font-family: var(--pixel-num);
+}
+
+.meter-track {
+  height: 16px;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 2px;
+  border-radius: 2px;
+}
+
+.meter-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--coral) 0px,
+    var(--coral) 10px,
+    transparent 10px,
+    transparent 12px
+  );
+  transition: width 0.14s steps(10);
+}
+
+.meter-fill.fill-mint {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--plant-light) 0px,
+    var(--plant-light) 10px,
+    transparent 10px,
+    transparent 12px
+  );
+}
+
+.opp-bubble {
+  position: relative;
+  background: #fffdf5;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  min-height: 48px;
+  box-shadow: 0 3px 0 var(--cream-dark);
+}
+
+.live-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 68px;
+  max-height: 92px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.feed-item {
+  background: var(--cream-mid);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  padding: 4px 8px;
+}
+
+.touch-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.touch-btn {
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 9px 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.touch-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.touch-btn.span-2 {
+  grid-column: span 2;
+}
+
+/* ============================
+   VIEW 4: RESULT SLIP（「今日摸鱼战绩单」）
+   ============================ */
+.result-backdrop {
+  min-height: 100vh;
+  padding: 66px 16px 36px;
+  background: rgba(56, 45, 50, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slip-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 4px;
+  padding: 24px 22px 22px;
+  box-shadow: 0 10px 0 var(--ink);
+  text-align: center;
+  position: relative;
+}
+
+.slip-top-stripe {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--pixel-num);
+  font-size: 10px;
+  color: var(--ink-soft);
+  border-bottom: 3px dashed var(--wood);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+
+.result-celebrate-canvas {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 6px;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.title-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 900;
+  margin-bottom: 8px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.result-score-big {
+  font-family: var(--pixel-num);
+  font-size: 46px;
+  line-height: 1;
+  color: var(--coral);
+  text-shadow: 3px 3px 0 var(--ink);
+  margin: 6px 0;
+}
+
+.slip-card h2 {
+  margin: 4px 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.result-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+.share-ticket {
+  background: #fff9eb;
+  border: 2px dashed var(--ink);
+  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.share-emoji-row {
+  font-size: 22px;
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+}
+
+.twist-box {
+  background: #e1f2d8;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 14px;
+  text-align: left;
+  margin-bottom: 16px;
+  box-shadow: inset 0 -3px 0 #c1dfb3;
+}
+
+.twist-kicker {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--plant-dark);
+  margin-bottom: 4px;
+}
+
+.twist-box h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.twist-box p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.twist-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.twist-chip {
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ============================
+   VIEW 5: GENKI 90S COOLDOWN
+   ============================ */
+.genki-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  padding: 22px;
+  box-shadow: 0 8px 0 var(--ink), inset 0 -4px 0 var(--cream-dark);
+}
+
+.genki-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.genki-kicker {
+  font-family: var(--pixel-num);
+  font-size: 10px;
+  color: var(--plant-dark);
+  margin-bottom: 4px;
+}
+
+.genki-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.genki-progress-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.genki-step-pill {
+  flex: 1;
+  height: 10px;
+  border: 2px solid var(--ink);
+  background: var(--cream-dark);
+}
+.genki-step-pill.done { background: var(--plant-light); }
+.genki-step-pill.active { background: var(--sun); }
+
+.genki-stage {
+  background: #e1f2d8;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  padding: 22px 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+#genkiSpriteCanvas {
+  width: 128px;
+  height: 96px;
+  margin: 0 auto 8px;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.genki-move-name {
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.genki-move-tip {
+  margin: 0 auto 14px;
+  max-width: 360px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.genki-timer {
+  font-family: var(--pixel-num);
+  font-size: 36px;
+  color: var(--plant-dark);
+  margin-bottom: 10px;
+}
+
+.genki-bar-track {
+  height: 14px;
+  background: var(--ink);
+  padding: 2px;
+  border-radius: 2px;
+}
+
+.genki-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--sun) 0px,
+    var(--sun) 12px,
+    transparent 12px,
+    transparent 14px
+  );
+  transition: width 0.25s linear;
+}
+
+.genki-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.genki-safety {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--cream);
+  border: 3px solid var(--sun);
+  border-radius: 4px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 rgba(56, 45, 50, 0.5);
+  z-index: 220;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone-plaque, .px-spinner, .opp-face-wrap.shake {
+    animation: none !important;
+  }
+}
+
+</style>
+  <style>
+@font-face {
+  font-family: GenkiGrid;
+  src: url(data:font/woff2;base64,d09GMgABAAAAAASsAAoAAAAAIrgAAARgAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAegq6HK9/ATYCJANkC2QABCAFgUwHhAQbhhzInAnGbcpDb1VbOJInKGitrJ7ZPUBSYU3ybOBgArwfABI6Qr4NCEmoIlw0kLro9fPGk+rnuB9eNpspVWHDI9S6fmxPygOZmlfMW/PVG/l7g04tNV/8/u99n+eut9MKYAXpXgtwBF+rlAYcwNC7k7l15lgqaDTL0ymhrJjGQl/kA37BB/IXc4sg6iUrXegqxp0/7TdijdNjfDyG6wXtepRAj3vmX/gVenewDejr8bwBLFDCot6/Bo9TQIEcFkMfQpgsDo97YQj0GMMYYBeX42EIxIhA+Dv8Eb4J1xEFAHLA+S1McATFZaFvKx+cAHMG4uuQPEtpIMZXC5RIk6NAhgJ5kiTJkNyc5sjOqFBJTkbTFM4SZCnC9AwZ8mRJ5oidxvFG5I/FSRP9HwKvep9VklmLfHJJdqEVq2XGR+s2vhRgfQ/pUJK/IGt04nn2jrD0/fi7nKnUYOUVq0wuA1mSRjjMXByVgw6RrMjuwtLCrOVAgIFIVkEc4EGuwgNREsJ0YV58COEpd6WuWdiii+UkByluI08FcGbfTBKzW3ENjY8BgaqmRFfqIvB91ZYmUyY5dkJLGMG/0AZuqRnvPgxejsFBkbpcWKoq51aBpsximU09EpolOTgaWn8TdRi+LAmNJLk8HBvKKokI6yXZItxSM8vBtGg9+nIFl+SrgJba2S5ZqyZam2ZIEGNqhh5su9yce2qPvh15kFVAdk+rtaRYPNWLqaFm72wv07HTMrTEe8lVkY1Oci09WydnAmSH5kN65fJwTMmlsHDEynYvnVI2MLEl4y2cXFIJQiOEXtJeNzoyaeJRq0bjyuaIYyK/ntzkFlYAUo64NW4EjGF4ElsJ12ldbn6aoyuvNE9S96JUUmNpJ65ewuSRwqHjWTwKrI6JKIdyu4qSl/tyo9IwRDO3qFGGj5BjfNTfUm54M/j1FAyj2K20YDO5Sps98brzFB912p6lyjO7ELoOYnjS2FMUxzyOxBkZq25LfQG/OHdtiG86tUc8SlvbokiwDkQ78SgnQ2TRqWT+6u8wURQxnzo0imVd6gC/9bFvFqT0a1sM37R7r6PPyxofWYsvYArYWmQrXScjPEz5rCrakIjJQQQBWWJSrxMxMcUnahPjtJYEl9v1zL8xuNTJ5ZvE0rCu1reef3v/5Gf3/5i1PYDvB/gtvP+OVuYFYDGIwncZCx0QaIU87kHGMdxxQFpwQF/2BwQU/BEBW9lNCQADnCV4RISKNmDKECURtaeiHnweIU4ei7w4okSjNGXIsClqIerBMxEKbJ+uXfq///dU+ImL3F62+hdiyhqXOM9Zeky5xlkC9rLGaW5ygeNcu1isW4zCftBWkJGVJ18RRRVTXAkllVJaGWWVU14FFVVSWRVVVVNdDTXVUlsdddVTX0lZRaSqJpZIZXJ1DU1BW6M3L32ALgAIFAZHIFFoLGwc3MwMGoEBCBQGRyBRmR4UAgMQKAyOQKIy3QSvzBziAjYOBguGRFUJAAA=) format("woff2");
+  font-display: swap;
+}
+
+body:has(#viewLobby.arcade.active) { overflow: hidden; }
+body:has(#viewLobby.arcade.active) .topbar,
+.arcade .lobby-stage { display: none; }
+.arcade { position: fixed; inset: 0; overflow: auto; overscroll-behavior: none; }
+
+#officeUI {
+  --ink: #181c20;
+  --panel: #1e262e;
+  --slate: #222a32;
+  --manila: #e8e2d2;
+  --sage: #5b7268;
+  --wood: #8e7a5b;
+  --muted: #b1beb5;
+  --cta: #d99b26;
+  --rule: #43504e;
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  background: #2a343d;
+  color: var(--manila);
+  font: clamp(13px, 1.05vw, 16px)/1.4 GenkiGrid, monospace;
+  text-transform: uppercase;
+}
+
+#officeUI canvas { display: block; image-rendering: pixelated; }
+#officeUI .office-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+#officeUI::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: repeating-linear-gradient(transparent 0 2px, #10171808 2px 3px);
+  pointer-events: none;
+}
+
+#officeUI button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: var(--pointer);
+}
+
+#officeUI :is(button, a):focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 4px;
+}
+.gp-wrap { width: min(92%, 1280px); margin-inline: auto; }
+
+.gp-top { border-bottom: 3px solid var(--ink); background: var(--panel); }
+
+.toolbar, .toolbar-actions, .wordmark, .cycle,
+.toolbar button, .hero-footer, .gp-bottom span:first-child {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar { min-height: 64px; gap: clamp(14px, 3vw, 44px); white-space: nowrap; }
+.wordmark { gap: 0; font-size: clamp(19px, 1.85vw, 27px); letter-spacing: -.045em; }
+.wordmark span:first-child { margin-right: 9px; }
+.wordmark span:last-child { color: var(--muted); }
+
+.cycle {
+  gap: 8px;
+  border: 1px solid var(--rule);
+  padding: 5px 9px;
+  background: #293630;
+  color: #ccd7c8;
+}
+
+.cycle i, .weekly-tag i { display: block; width: 7px; height: 7px; background: #92a79a; }
+.toolbar-actions { margin-left: auto; gap: clamp(14px, 2.3vw, 34px); }
+
+#officeUI .toolbar-actions button {
+  gap: 8px;
+  min-height: 40px;
+  color: #d0d8ce;
+}
+#officeUI .toolbar-actions button:hover { color: white; }
+.streak { color: var(--muted); }
+.streak .streak-short { display: none; }
+.streak b { color: var(--manila); font-weight: normal; }
+
+.spotlight {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  min-height: calc(100svh - 67px);
+  padding-block: clamp(24px, 5vh, 62px) 25px;
+}
+
+.lobby-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(244px, 25%, 320px);
+  gap: 3px;
+  padding: 6px;
+  border: 3px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 0 0 0 2px #465551, 9px 10px #181c2090;
+  min-height: clamp(382px, 68svh, 660px);
+}
+
+.gp-hero {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: 1fr auto;
+  background: var(--manila);
+  color: var(--ink);
+  container-type: inline-size;
+}
+
+.gp-copy {
+  grid-area: 1/1;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(18px, 2.6vw, 40px);
+  padding-right: 8px;
+}
+
+.weekly-tag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--sage);
+  padding: 6px 9px;
+  color: #374c43;
+  white-space: nowrap;
+}
+
+.weekly-tag i { background: var(--sage); }
+
+.gp-copy h1 {
+  margin: clamp(20px, 4vh, 44px) 0 clamp(22px, 4vh, 45px);
+  font: clamp(28px, calc(15.8cqw - 96px), 54px)/1.04 GenkiGrid, monospace;
+  letter-spacing: -.035em;
+}
+
+#officeUI [data-zone=title] { display: block; text-align: left; }
+.gp-copy h1 button > span { display: block; }
+.gp-copy h1 button > span + span { color: #42584f; }
+.gp-copy h1 .title-colon { color: #42584f; }
+.gp-copy h1 small {
+  display: block;
+  margin-top: 16px;
+  font-size: clamp(14px, 2.22cqw, 21px);
+  line-height: 1.36;
+  letter-spacing: 0;
+}
+
+.play-controls { display: grid; gap: 13px; justify-items: start; }
+.input-note { color: #465750; font-size: 13px; }
+#officeUI .gp-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 53px;
+  padding: 10px clamp(10px, 2vw, 25px);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 3px #f0b94e, inset 0 -4px #b17e23, 4px 4px var(--ink);
+  background: var(--cta);
+  color: var(--ink);
+  font-size: clamp(18px, 2.65cqw, 26px);
+  white-space: nowrap;
+}
+#officeUI .gp-play:hover { background: #e6af42; }
+#officeUI .gp-play:active { translate: 2px 2px; box-shadow: inset 0 3px #f0b94e, 2px 2px var(--ink); }
+.gp-play small { font-size: .7em; }
+
+.gp-play i, .gp-rank button i, .full-board i {
+  width: 0;
+  height: 0;
+  border-block: .34em solid transparent;
+  border-left: .52em solid currentColor;
+}
+
+.hero-scene {
+  grid-area: 1/2;
+  position: relative;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-right: 12px;
+}
+.hero-scene [data-art] { position: relative; }
+.hero-scene .playing canvas:first-child { visibility: hidden; }
+#officeUI .hero-scene .reel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 108.888889%;
+  height: auto;
+  visibility: hidden;
+}
+#officeUI [data-art=compact] .reel { width: 112.631579%; }
+#officeUI .hero-scene .playing .reel { visibility: visible; }
+.hero-scene canvas { width: 540px; height: 360px; }
+.hero-scene [data-art=compact] { display: none; }
+
+.hero-footer {
+  grid-column: 1/-1;
+  gap: 9px;
+  min-height: 46px;
+  padding: 8px 14px;
+  background: #d8d4c7;
+  border-top: 2px solid #a0a69a;
+  color: #394641;
+  font-size: 12px;
+}
+.hero-footer canvas, .gp-bottom canvas { flex: none; }
+
+.gp-rank {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid #43504e;
+}
+.rank-header { padding: clamp(12px, 1.4vw, 20px) 12px; border-bottom: 2px solid var(--ink); }
+.rank-header h2, .archive-header h2 {
+  margin: 0;
+  font-weight: normal;
+  line-height: 1.35;
+}
+.rank-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(13px, 1.17vw, 18px);
+}
+
+.countdown, .your-rank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.countdown { margin-top: 12px; color: var(--muted); font-size: clamp(11px, .9vw, 13px); }
+.countdown time { color: var(--manila); white-space: nowrap; }
+
+.gp-rank ol { display: grid; grid-auto-rows: 1fr; flex: 1; padding: 0; margin: 0; }
+.gp-rank li {
+  display: grid;
+  grid-template-columns: 20px 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  background: var(--manila);
+  color: var(--ink);
+}
+.gp-rank li:nth-child(even) { background: #dedbd0; }
+.gp-rank li:first-child { background: #c7cec2; }
+.gp-rank li b { color: #4d6359; font-size: 12px; font-weight: normal; }
+.gp-rank li strong { font-weight: normal; }
+
+.your-rank {
+  padding: clamp(9px, 1vw, 15px) 12px;
+  border-top: 2px solid var(--ink);
+  font-size: 12px;
+  color: var(--muted);
+}
+.your-rank strong { color: var(--manila); font-weight: normal; }
+
+#officeUI .gp-rank button, #officeUI .full-board {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 39px;
+  padding: 6px 12px;
+  border: 1px solid #52615c;
+  color: #dce4d7;
+  background: #2b3736;
+  white-space: nowrap;
+}
+#officeUI .gp-rank button { margin: 0 10px 11px; }
+#officeUI :is(.gp-rank button, .full-board):hover { background: #43544d; }
+
+.archive-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding: 8px 12px;
+  color: #d1dbd1;
+  text-decoration: none;
+}
+.archive-jump:hover { color: white; }
+.archive-jump i { border-inline: 4px solid transparent; border-top: 6px solid currentColor; }
+
+.gp-archive {
+  background: var(--slate);
+  border-block: 3px solid var(--ink);
+  padding: clamp(26px, 4vw, 55px) 0;
+}
+
+.archive-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.archive-header h2 { font-size: clamp(20px, 2.05vw, 28px); }
+.archive-header > span { color: var(--muted); font-size: 12px; }
+
+.archive-rows { display: grid; gap: 8px; }
+.archive-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0,1fr) minmax(0,1.6fr) auto;
+  gap: clamp(9px, 1.4vw, 22px);
+  align-items: center;
+  min-width: 0;
+  padding: 10px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+}
+.archive-cover { display: flex; justify-content: center; overflow: hidden; border: 1px solid var(--rule); }
+.archive-cover canvas { flex: none; width: 220px; height: 67px; filter: saturate(.35) brightness(.81); }
+.archive-tag { display: inline-block; padding: 3px 4px; border: 1px solid #52635a; color: #adbdaf; font-size: 10px; }
+.archive-name h3 { margin: 5px 0 1px; font-size: clamp(15px, 1.42vw, 21px); font-weight: normal; }
+.archive-name p { margin: 0; color: var(--muted); font-size: 12px; }
+#officeUI .practice { margin-top: 5px; color: #cedbd0; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+#officeUI .practice:hover { color: white; }
+
+.archive-top { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.archive-top li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  justify-items: start;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 5px 6px;
+  border-left: 2px solid #62756a;
+  background: #d7d6ca;
+  color: var(--ink);
+  font-size: clamp(10px, .98vw, 13px);
+}
+.archive-top li span { color: #496052; }
+.archive-top li b { grid-column: 1/-1; grid-row: 2; font-weight: normal; overflow-wrap: anywhere; }
+.archive-top li strong { font-weight: normal; }
+#officeUI .full-board { font-size: clamp(12px, 1.02vw, 14px); }
+
+.gp-bottom { background: var(--panel); color: var(--muted); font-size: 12px; }
+.gp-bottom .gp-wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 16px; }
+.gp-bottom span:first-child { gap: 7px; }
+
+#translation {
+  pointer-events: none;
+  position: fixed;
+  z-index: 5;
+  max-width: calc(100vw - 18px);
+  padding: 9px 13px;
+  border: 2px solid var(--ink);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px var(--sage), 4px 4px #181c2070;
+  color: var(--manila);
+  font: bold clamp(13px, 1.02vw, 17px) monospace;
+}
+
+#boardDialog {
+  max-height: min(640px, 88dvh);
+  overflow: auto;
+  width: min(460px, 90vw);
+  padding: 20px;
+  border: 4px solid var(--ink);
+  background: var(--manila);
+  box-shadow: inset 0 0 0 2px var(--wood), 8px 8px var(--ink);
+  color: var(--ink);
+  font: 15px/1.4 GenkiGrid, monospace;
+}
+#boardDialog::backdrop { background: #181c20ba; }
+#boardDialog h2 { margin: 5px 0; font-size: 23px; font-weight: normal; }
+#boardDialog p, .dialog-kicker { margin: 0; color: #435a50; font-size: 12px; }
+#boardDialog ol { margin-block: 14px; padding-left: 28px; }
+#boardDialog li { padding: 5px; border-bottom: 1px solid #a0a69a; }
+#boardDialog li strong { float: right; font-weight: normal; }
+#officeUI #boardDialog button { background: #c7cec2; border: 2px solid var(--ink); padding: 6px 12px; }
+
+@media (max-width: 1320px) {
+  .hero-scene canvas { width: 380px; height: 276px; }
+  .hero-scene [data-art=boxer] { display: none; }
+  .hero-scene [data-art=compact] { display: block; }
+  .gp-copy h1 { font-size: clamp(26px, 6.15cqw, 61px); }
+}
+
+@media (max-width: 1040px) {
+  .hero-scene canvas { width: 270px; height: 180px; }
+  .hero-scene [data-art=boxer] { display: block; }
+  .hero-scene [data-art=compact] { display: none; }
+  .gp-copy h1 { font-size: clamp(25px, 6.3cqw, 48px); }
+  .gp-rank li { font-size: 13px; }
+  .archive-row { grid-template-columns: 98px minmax(0,1fr) minmax(0,1.65fr) auto; }
+}
+
+@media (max-width: 900px) {
+  .toolbar { gap: 9px; min-height: 57px; }
+  .toolbar-actions { gap: 12px; }
+  .cycle, .toolbar-actions { font-size: 12px; }
+  .lobby-grid { grid-template-columns: minmax(0,1fr) 222px; }
+  .gp-rank li { font-size: 12px; }
+  .hero-scene { padding-right: 4px; }
+  .hero-scene canvas { width: 190px; height: 138px; }
+  .hero-scene [data-art=boxer] { display: none; }
+  .hero-scene [data-art=compact] { display: block; }
+  .gp-copy { padding-left: 12px; }
+  .archive-cover { grid-area: cover; }
+  .archive-name { grid-area: name; }
+  .archive-top { grid-area: top; }
+  .full-board { grid-area: full; }
+  .archive-row {
+    grid-template-columns: 110px minmax(0,1fr) auto;
+    grid-template-areas: "cover name full" "top top top";
+  }
+}
+
+@media (max-width: 790px) {
+  .toolbar { flex-wrap: wrap; padding-block: 10px; justify-content: space-between; }
+  .toolbar-actions { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; margin: 0; justify-content: space-between; gap: 2px 5px; font-size: 11px; }
+  #officeUI .toolbar-actions button { gap: 4px; }
+}
+
+@media (max-width: 760px) {
+  .spotlight { min-height: 0; padding-block: 24px; }
+  .lobby-grid { grid-template-columns: 1fr; gap: 7px; }
+  .gp-hero { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .gp-copy { padding: 18px 16px; }
+  .gp-copy h1 { font-size: clamp(31px, 10cqw, 46px); margin-block: 22px; }
+  .gp-copy h1 button > span { display: block; }
+  .gp-copy h1 small { margin-top: 10px; }
+  .hero-scene { grid-area: 2/1; padding-right: 0; padding-bottom: 12px; }
+  .hero-scene canvas { width: 270px; height: 180px; }
+  .hero-scene [data-art=boxer] { display: block; }
+  .hero-scene [data-art=compact] { display: none; }
+  .gp-rank li { padding: 7px 12px; }
+  .gp-bottom .gp-wrap { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 400px) {
+  .streak-full { display: none; }
+  .streak .streak-short { display: inline; }
+  .archive-row { grid-template-columns: 70px minmax(0,1fr); grid-template-areas: "cover name" "top top" "full full"; }
+  #officeUI .full-board { justify-self: end; }
+}
+
+@media (max-width: 345px) {
+  .toolbar-actions button > span:first-child { display: none; }
+  .cycle { padding: 4px 6px; }
+  .wordmark { font-size: 17px; }
+  .hero-scene canvas { width: 190px; height: 138px; }
+  .hero-scene [data-art=boxer] { display: none; }
+  .hero-scene [data-art=compact] { display: block; }
+  .gp-copy h1 button > span { display: block; }
+}
+
+#officeUI .motion-toggle {
+  margin-left: auto;
+  flex: 0 0 30px;
+  height: 28px;
+  border: 2px solid #80877c;
+}
+.motion-toggle::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 12px;
+  margin: auto;
+  border-inline: 4px solid;
+}
+.motion-toggle.paused::before {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 10px solid currentColor;
+}
+#officeUI .motion-toggle:hover { background: var(--manila); }
+
+</style>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MCA1MCI+PHBhdGggZmlsbD0iI2MwZmQ1OCIgc3Ryb2tlPSIjMjExZTI5IiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTI1IDEwUTM5IC01IDQwIDE1UTU5IDE3IDQwIDMwUTQ3IDQ4IDI4IDQwUTE2IDU3IDEyIDM4US03IDM4IDggMjNRLTIgNyAxNyAxM1EyMCAxIDI1IDEwWiIvPjxwYXRoIHN0cm9rZT0iIzIxMWUyOSIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTE4IDIydjNtMTEtNXYzbS0xMSA4cTggNSAxNS00Ii8+PC9zdmc+Cg==" />
+</head>
+<body>
+  <div class="pixel-wipe" id="pixelWipe"></div>
+
+  <!-- Minimal Floating Pixel Topbar -->
+  <header class="topbar">
+    <div class="brand-plaque" id="btnHome" role="button" tabindex="0">
+      <span data-pixel-icon="coffee" data-icon-size="20"></span>
+      <span>Genkiplay工位小游戏</span>
+      <span class="brand-tag">GENKI</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="px-btn" id="btnCameraStatus" title="点击开启或关闭本地摄像头">
+        <span class="cam-dot" id="cameraDot"></span>
+        <span data-pixel-icon="camera" data-icon-size="16"></span>
+        <span id="cameraStatusText">开启摄像头</span>
+      </button>
+      <button class="px-btn icon-only" id="btnMute" title="音效开关">
+        <span data-pixel-icon="sound" data-icon-size="18" id="muteIcon"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: FULL-SCREEN INTERACTIVE 2.5D PIXEL OFFICE LOBBY -->
+  <main class="view active" id="viewLobby">
+    <div class="lobby-stage">
+      <div class="office-viewport" id="officeViewport">
+        <canvas id="officeCanvas" width="480" height="270"></canvas>
+
+        <!-- Zone 1: 暴揍老板 PK (Left-Front) -->
+        <div class="zone-anchor" data-game="punch" style="left: 20%; top: 53%;" tabindex="0">
+          <div class="zone-popover">
+            <p class="zone-pop-desc">随机匹配摸鱼搭子，第一人称对着戴老板面具的对手狂出拳，支持本地传图。</p>
+            <div class="zone-pop-meta">
+              <span>体感挥拳 / A, D</span>
+              <span class="num">35S</span>
+            </div>
+            <button class="px-btn coral" style="width:100%" data-start-game="punch">
+              <span data-pixel-icon="glove" data-icon-size="15"></span>
+              开玩！
+            </button>
+          </div>
+          <div class="zone-plaque">
+            <span data-pixel-icon="glove" data-icon-size="16"></span>
+            <span>暴揍老板 PK</span>
+          </div>
+        </div>
+
+        <!-- Zone 2: 甩锅大作战 (Left-Back) -->
+        <div class="zone-anchor" data-game="blame" style="left: 41%; top: 32%;" tabindex="0">
+          <div class="zone-popover">
+            <p class="zone-pop-desc">「在吗」「再改一版」「对齐颗粒度」全朝你飞来了！偏头或挥手顶飞它们。</p>
+            <div class="zone-pop-meta">
+              <span>偏头挥手 / ←↑→</span>
+              <span class="num">35S</span>
+            </div>
+            <button class="px-btn sun" style="width:100%" data-start-game="blame">
+              <span data-pixel-icon="pan" data-icon-size="15"></span>
+              开玩！
+            </button>
+          </div>
+          <div class="zone-plaque">
+            <span data-pixel-icon="pan" data-icon-size="16"></span>
+            <span>甩锅大作战</span>
+          </div>
+        </div>
+
+        <!-- Zone 3: 偷摸伸懒腰 (Right-Back) -->
+        <div class="zone-anchor" data-game="stretch" style="left: 67%; top: 32%;" tabindex="0">
+          <div class="zone-popover">
+            <p class="zone-pop-desc">老板背身绿灯举手偷伸懒腰攒分，红灯回头立刻定格装打字，动了就抓包！</p>
+            <div class="zone-pop-meta">
+              <span>举手定格 / 空格</span>
+              <span class="num">35S</span>
+            </div>
+            <button class="px-btn plant" style="width:100%" data-start-game="stretch">
+              <span data-pixel-icon="stretch" data-icon-size="15"></span>
+              开玩！
+            </button>
+          </div>
+          <div class="zone-plaque">
+            <span data-pixel-icon="stretch" data-icon-size="16"></span>
+            <span>偷摸伸懒腰</span>
+          </div>
+        </div>
+
+        <!-- Zone 4: 对线降压 (Right-Front) -->
+        <div class="zone-anchor" data-game="calm" style="left: 80%; top: 53%;" tabindex="0">
+          <div class="zone-popover">
+            <p class="zone-pop-desc">职场画饼语录疯狂刷屏！跟着像素呼吸环慢吸慢呼稳住心率，谁先破防谁输。</p>
+            <div class="zone-pop-meta">
+              <span>呼吸稳态 / 空格</span>
+              <span class="num">36S</span>
+            </div>
+            <button class="px-btn purple" style="width:100%" data-start-game="calm">
+              <span data-pixel-icon="coffee" data-icon-size="15"></span>
+              开玩！
+            </button>
+          </div>
+          <div class="zone-plaque">
+            <span data-pixel-icon="coffee" data-icon-size="16"></span>
+            <span>对线降压</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-footer-note">
+        <span data-pixel-icon="lock" data-icon-size="14"></span>
+        <span>摄像头画面与老板头像仅在浏览器本地处理，绝不上传 · 点击办公室里的小木牌开玩</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: MATCHMAKING -->
+  <section class="view" id="viewMatch">
+    <div class="subview-bg">
+      <div class="paper-panel">
+        <div class="px-spinner" id="matchSpinner"></div>
+        <h2 id="matchTitle">正在匹配摸鱼搭子…</h2>
+        <p class="panel-sub" id="matchSub">寻找同样不想干活的打工人</p>
+
+        <div class="match-vs">
+          <div class="fighter-slot">
+            <div class="fighter-avatar">🧑‍💻</div>
+            <div class="fighter-name">你（摸鱼中）</div>
+          </div>
+          <div class="vs-stamp">VS</div>
+          <div class="fighter-slot" id="matchOpponentCard">
+            <div class="fighter-avatar" id="matchOppAvatar">?</div>
+            <div class="fighter-name" id="matchOppName">匹配中…</div>
+            <div class="fighter-tag" id="matchOppTag"></div>
+          </div>
+        </div>
+
+        <div class="mask-picker hidden" id="maskPicker">
+          <div class="mask-label">给对面玩家套上一张老板面具（仅本地渲染，分享自动打码）：</div>
+          <div class="mask-options" id="maskOptions"></div>
+          <label class="upload-mask-btn">
+            <span data-pixel-icon="camera" data-icon-size="14"></span>
+            <span>本地上传老板 / 甲方照片</span>
+            <input type="file" id="customFaceInput" accept="image/*" hidden />
+          </label>
+        </div>
+
+        <div class="camera-gate" id="cameraGate">
+          <p class="gate-hint" id="gateHint">建议开启摄像头体验体感操作（画面仅在本地计算）</p>
+          <div class="gate-actions">
+            <button class="px-btn plant lg" id="btnEnableAndStart">
+              <span data-pixel-icon="camera" data-icon-size="16"></span>
+              开启摄像头开玩
+            </button>
+            <button class="px-btn" id="btnFallbackStart">先用键鼠体验</button>
+          </div>
+        </div>
+        <button class="link-btn" id="btnCancelMatch">← 返回像素办公室</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ACTIVE GAME ARENA -->
+  <section class="view" id="viewArena">
+    <div class="arena-shell" id="arenaShell" data-theme="punch">
+      <div class="arena-inner">
+        <div class="arena-hud">
+          <button class="px-btn" id="btnExitArena">← 回办公室</button>
+          <div class="hud-center-box">
+            <div class="hud-timer" id="hudTimer">35</div>
+            <div class="hud-game-title" id="hudGameTitle">暴揍老板 PK</div>
+          </div>
+          <div class="hud-score-box">
+            <span class="score-label">得分</span>
+            <span class="score-num" id="hudScore">0</span>
+          </div>
+        </div>
+
+        <div class="arena-layout">
+          <div class="stage-frame">
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="stageCanvas" width="640" height="480"></canvas>
+            <div class="stage-banner" id="stageBanner">准备！</div>
+            <div class="control-bar">
+              <span class="mode-pill" id="modePill">体感识别中</span>
+              <label class="sens-label">
+                灵敏度
+                <input type="range" id="sensitivitySlider" min="0.6" max="2.2" step="0.1" value="1.2" />
+              </label>
+              <span id="keyHint">键盘 A/D 也可出拳</span>
+            </div>
+          </div>
+
+          <aside class="opponent-panel">
+            <div class="opp-header">
+              <div class="opp-face-wrap" id="oppFaceWrap">
+                <div class="opp-face-emoji" id="oppFaceEmoji">🤡</div>
+                <img class="opp-face-img hidden" id="oppFaceImg" alt="对手面具" />
+                <div class="opp-hit-flash hidden" id="oppHitFlash"></div>
+              </div>
+              <div>
+                <div class="opp-name" id="oppName">画饼总监·Kevin</div>
+                <div class="opp-status" id="oppStatus">在线摸鱼中</div>
+              </div>
+            </div>
+
+            <div class="meter-block">
+              <div class="meter-head">
+                <span id="oppMeterLabel">对手血量</span>
+                <span id="oppMeterVal">100%</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" id="oppMeterFill" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div class="meter-block">
+              <div class="meter-head">
+                <span id="playerMeterLabel">连击气势</span>
+                <span id="playerMeterVal">x0</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill fill-mint" id="playerMeterFill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="opp-bubble" id="oppBubble">
+              “来啊，今天谁先累倒谁请奶茶！”
+            </div>
+
+            <div class="live-feed" id="liveFeed"></div>
+
+            <div class="touch-controls" id="touchControls"></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: RESULT SLIP（「今日摸鱼战绩单」） -->
+  <section class="view" id="viewResult">
+    <div class="result-backdrop">
+      <div class="slip-card">
+        <div class="slip-top-stripe">
+          <span id="resultBadge">CLEAR · 结算单</span>
+          <span>GENKI OFFICE #001</span>
+        </div>
+
+        <canvas class="result-celebrate-canvas" id="resultCelebrateCanvas" width="48" height="48"></canvas>
+
+        <div class="title-stamp">
+          <span data-pixel-icon="medal" data-icon-size="16"></span>
+          <span id="resultTitleBadge">带薪出拳大师</span>
+        </div>
+
+        <div class="result-score-big" id="resultScoreBig">0</div>
+        <h2 id="resultHeadline">你刚暴揍了老板 38 拳！</h2>
+        <div class="result-sub" id="resultSub">击败了今日 91% 的带薪摸鱼党</div>
+
+        <div class="share-ticket">
+          <div class="share-emoji-row" id="shareEmojiRow">🥊💥🔥</div>
+          <button class="px-btn sun" id="btnCopyShare">
+            <span data-pixel-icon="share" data-icon-size="15"></span>
+            复制零剧透战绩串
+          </button>
+        </div>
+
+        <div class="twist-box">
+          <div class="twist-kicker">彩蛋揭晓 · 本次实际完成运动量</div>
+          <h3 id="twistTitle">你刚才其实完成了一组「无接触轻空击」</h3>
+          <p id="twistDesc">连续出拳带动了肩袖、上背与胸椎转动，刚刚那 35 秒比刷短视频提神多了。</p>
+          <div class="twist-stats" id="twistStats"></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="px-btn plant lg" id="btnOpenGenki">
+            <span data-pixel-icon="stretch" data-icon-size="18"></span>
+            90 秒工位拉伸（坐姿静音） →
+          </button>
+          <div class="result-secondary">
+            <button class="px-btn coral" id="btnPlayAgain">再来一局</button>
+            <button class="px-btn" id="btnBackToLobby">换个游戏</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: GENKI 90S COOLDOWN -->
+  <section class="view" id="viewGenki">
+    <div class="subview-bg">
+      <div class="genki-card">
+        <div class="genki-header">
+          <div>
+            <div class="genki-kicker">GENKI WEB · 90S COOLDOWN</div>
+            <h2 id="genkiRoutineTitle">90 秒工位重启包</h2>
+          </div>
+          <button class="px-btn" id="btnCloseGenki">回办公室</button>
+        </div>
+
+        <div class="genki-progress-row" id="genkiStepDots"></div>
+
+        <div class="genki-stage">
+          <canvas id="genkiSpriteCanvas" width="64" height="48"></canvas>
+          <div class="genki-move-name" id="genkiMoveName">坐姿胸背打开</div>
+          <p class="genki-move-tip" id="genkiMoveTip">双手放脑后或扶椅背，轻轻呼气展开胸口，不耸肩。</p>
+          <div class="genki-timer" id="genkiTimer">00:30</div>
+          <div class="genki-bar-track">
+            <div class="genki-bar-fill" id="genkiBarFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="genki-controls">
+          <button class="px-btn" id="btnGenkiPrev">上一步</button>
+          <button class="px-btn plant" id="btnGenkiToggle">暂停</button>
+          <button class="px-btn" id="btnGenkiNext">下一步</button>
+        </div>
+
+        <p class="genki-safety">轻柔低强度提示：如有急性不适或新发疼痛，请立即停下来休息。</p>
+      </div>
+    </div>
+  </section>
+
+  <canvas id="motionCanvas" width="160" height="120" hidden></canvas>
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+// Lightweight Web Audio API sound effects (no external files required)
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+
+  unlock() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  _beep(freq, duration = 0.08, type = "sine", gainVal = 0.09, freqEnd = null) {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (freqEnd) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+    }
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
+  punch() {
+    this._beep(160, 0.11, "triangle", 0.16, 48);
+    this._beep(420, 0.05, "square", 0.03, 180);
+  }
+
+  combo() {
+    this._beep(520, 0.07, "triangle", 0.1, 780);
+    setTimeout(() => this._beep(780, 0.09, "triangle", 0.09, 1040), 55);
+  }
+
+  deflect() {
+    this._beep(360, 0.09, "sine", 0.12, 740);
+  }
+
+  hit() {
+    this._beep(130, 0.14, "sawtooth", 0.08, 60);
+  }
+
+  greenLight() {
+    this._beep(523.25, 0.12, "sine", 0.08, 659.25);
+  }
+
+  redLight() {
+    this._beep(260, 0.18, "sawtooth", 0.08, 170);
+  }
+
+  caught() {
+    this._beep(180, 0.28, "sawtooth", 0.12, 75);
+  }
+
+  calmTick() {
+    this._beep(392, 0.12, "sine", 0.045, 440);
+  }
+
+  win() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      setTimeout(() => this._beep(f, 0.16, "triangle", 0.09), idx * 90);
+    });
+  }
+}
+
+window.sfx = new SoundFX();
+
+</script>
+  <script>
+// Pure-Canvas local webcam motion & zone detector (zero server upload, zero CDN dependency)
+class CameraMotionEngine {
+  constructor(videoEl, motionCanvasEl) {
+    this.video = videoEl;
+    this.canvas = motionCanvasEl;
+    this.ctx = motionCanvasEl.getContext("2d", { willReadFrequently: true });
+    this.w = motionCanvasEl.width;
+    this.h = motionCanvasEl.height;
+    this.prevFrame = null;
+    this.stream = null;
+    this.active = false;
+    this.error = null;
+    this.sensitivity = 1.2;
+    this.lastMetrics = this._emptyMetrics();
+  }
+
+  _emptyMetrics() {
+    return {
+      overall: 0,
+      left: 0,
+      right: 0,
+      topLeft: 0,
+      topRight: 0,
+      top: 0,
+      center: 0,
+      centroidX: 0,
+      centroidY: 0,
+      ready: false,
+    };
+  }
+
+  setSensitivity(val) {
+    this.sensitivity = Number(val) || 1.2;
+  }
+
+  async start() {
+    if (this.active && this.stream) return true;
+    this.error = null;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.error = "当前浏览器不支持摄像头 API，已切换键鼠体验模式";
+      return false;
+    }
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          facingMode: "user",
+        },
+        audio: false,
+      });
+      this.video.srcObject = this.stream;
+      await this.video.play();
+      this.prevFrame = null;
+      this.active = true;
+      return true;
+    } catch (err) {
+      if (err.name === "NotAllowedError") {
+        this.error = "摄像头权限被拒绝，你可以点击右上角重试，或直接用键鼠体验";
+      } else if (err.name === "NotFoundError") {
+        this.error = "未检测到摄像头设备，已提供键鼠体验模式";
+      } else {
+        this.error = `摄像头启动失败（${err.name || "未知错误"}），可先用键鼠体验`;
+      }
+      this.active = false;
+      return false;
+    }
+  }
+
+  stop() {
+    if (this.stream) {
+      this.stream.getTracks().forEach((t) => t.stop());
+      this.stream = null;
+    }
+    this.video.srcObject = null;
+    this.prevFrame = null;
+    this.active = false;
+  }
+
+  // Returns normalized motion energy per zone (0..1+)
+  sample() {
+    if (!this.active || this.video.readyState < 2) {
+      this.lastMetrics = this._emptyMetrics();
+      return this.lastMetrics;
+    }
+
+    const w = this.w;
+    const h = this.h;
+
+    // Draw mirrored frame into tiny canvas
+    this.ctx.save();
+    this.ctx.scale(-1, 1);
+    this.ctx.drawImage(this.video, -w, 0, w, h);
+    this.ctx.restore();
+
+    const data = this.ctx.getImageData(0, 0, w, h).data;
+    if (!this.prevFrame) {
+      this.prevFrame = new Uint8ClampedArray(data);
+      this.lastMetrics = { ...this._emptyMetrics(), ready: true };
+      return this.lastMetrics;
+    }
+
+    const prev = this.prevFrame;
+    const thresh = 22 / this.sensitivity; // pixel luma delta threshold
+
+    let sumAll = 0, cntAll = 0;
+    let sumL = 0, cntL = 0;
+    let sumR = 0, cntR = 0;
+    let sumTL = 0, cntTL = 0;
+    let sumTR = 0, cntTR = 0;
+    let sumT = 0, cntT = 0;
+    let sumC = 0, cntC = 0;
+    let weightedX = 0, weightedY = 0, weightSum = 0;
+
+    // Sample every 2nd pixel for effortless 60fps
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        const i = (y * w + x) * 4;
+        const luma = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+        const prevLuma = prev[i] * 0.299 + prev[i + 1] * 0.587 + prev[i + 2] * 0.114;
+        const diff = Math.abs(luma - prevLuma);
+        const activeVal = diff > thresh ? Math.min(1, (diff - thresh) / 55) : 0;
+
+        sumAll += activeVal;
+        cntAll++;
+
+        if (activeVal > 0.08) {
+          weightedX += (x / w) * activeVal;
+          weightedY += (y / h) * activeVal;
+          weightSum += activeVal;
+        }
+
+        // Left & Right punch zones
+        if (x < w * 0.42 && y > h * 0.18 && y < h * 0.9) {
+          sumL += activeVal; cntL++;
+        }
+        if (x > w * 0.58 && y > h * 0.18 && y < h * 0.9) {
+          sumR += activeVal; cntR++;
+        }
+        // Upper zones for stretching / hands up
+        if (y < h * 0.38) {
+          sumT += activeVal; cntT++;
+          if (x < w * 0.5) { sumTL += activeVal; cntTL++; }
+          else { sumTR += activeVal; cntTR++; }
+        }
+        // Center face/head zone
+        if (x > w * 0.3 && x < w * 0.7 && y > h * 0.18 && y < h * 0.68) {
+          sumC += activeVal; cntC++;
+        }
+      }
+    }
+
+    // Update previous frame with mild smoothing to reduce sensor flicker
+    this.prevFrame.set(data);
+
+    const scale = 3.2 * this.sensitivity;
+    const norm = (s, c) => (c > 0 ? Math.min(1.5, (s / c) * scale) : 0);
+
+    this.lastMetrics = {
+      overall: norm(sumAll, cntAll),
+      left: norm(sumL, cntL),
+      right: norm(sumR, cntR),
+      topLeft: norm(sumTL, cntTL),
+      topRight: norm(sumTR, cntTR),
+      top: norm(sumT, cntT),
+      center: norm(sumC, cntC),
+      centroidX: weightSum > 0.5 ? (weightedX / weightSum) * 2 - 1 : 0,
+      centroidY: weightSum > 0.5 ? (weightedY / weightSum) * 2 - 1 : 0,
+      ready: true,
+    };
+    return this.lastMetrics;
+  }
+
+  // Draw mirrored live video onto display canvas, or stylized fallback backdrop
+  drawVideo(targetCtx, width, height) {
+    if (this.active && this.video.readyState >= 2) {
+      targetCtx.save();
+      targetCtx.scale(-1, 1);
+      targetCtx.drawImage(this.video, -width, 0, width, height);
+      targetCtx.restore();
+      return true;
+    }
+    // Stylized fallback dark studio background when no camera
+    const grad = targetCtx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, "#151926");
+    grad.addColorStop(1, "#0d1018");
+    targetCtx.fillStyle = grad;
+    targetCtx.fillRect(0, 0, width, height);
+
+    // Subtle grid
+    targetCtx.strokeStyle = "rgba(255,255,255,0.045)";
+    targetCtx.lineWidth = 1;
+    for (let x = 0; x < width; x += 40) {
+      targetCtx.beginPath(); targetCtx.moveTo(x, 0); targetCtx.lineTo(x, height); targetCtx.stroke();
+    }
+    for (let y = 0; y < height; y += 40) {
+      targetCtx.beginPath(); targetCtx.moveTo(0, y); targetCtx.lineTo(width, y); targetCtx.stroke();
+    }
+
+    targetCtx.fillStyle = "rgba(255,255,255,0.38)";
+    targetCtx.font = "600 14px -apple-system, PingFang SC, sans-serif";
+    targetCtx.textAlign = "center";
+    targetCtx.fillText("键鼠体验模式（右上角可随时开启摄像头体感）", width / 2, height - 22);
+    return false;
+  }
+}
+
+window.CameraMotionEngine = CameraMotionEngine;
+
+</script>
+  <script>
+// Original Retro Pixel Art Sprite & Icon Engine
+// Palette: Cozy Indie Office
+// Sky #87C9E8 | Cream #FFF3D6 | Wood #B77B50 | Plant #76AA68
+// Ink #382D32 | Sun #FFD45A | Coral #EF715E | Lavender #A595D9
+
+window.PixelArt = (() => {
+  const PAL = {
+    ink: "#382D32",
+    inkSoft: "#594A51",
+    sky: "#87C9E8",
+    skyLight: "#BFE6F7",
+    skyDeep: "#5BA9D6",
+    cream: "#FFF3D6",
+    creamMid: "#F2DFB6",
+    creamDark: "#DCC294",
+    wood: "#B77B50",
+    woodLight: "#D69F71",
+    woodDark: "#8A5634",
+    woodDeep: "#633A22",
+    floorA: "#E7D6B7",
+    floorB: "#DFCAA6",
+    floorLine: "#CBB088",
+    wall: "#F9EED7",
+    wallShade: "#E7D4B3",
+    plant: "#76AA68",
+    plantLight: "#9CD189",
+    plantDark: "#4B7841",
+    sun: "#FFD45A",
+    sunLight: "#FFF09C",
+    sunDark: "#D69B2B",
+    coral: "#EF715E",
+    coralLight: "#F8A396",
+    coralDark: "#BE4939",
+    purple: "#A595D9",
+    purpleLight: "#CEC4F0",
+    purpleDark: "#7464AB",
+    teal: "#5BC0B4",
+    skin: "#FAD6B8",
+    skinShade: "#E4B28E",
+    hairDark: "#4A3539",
+    hairBrown: "#734B39",
+    suit: "#494154",
+    suitLight: "#655B72",
+    shirtWhite: "#FFF9EE",
+    gray: "#8E8791",
+    grayLight: "#C2BCC4",
+    grayDark: "#5F5862",
+    blue: "#6BA8D6",
+    blueLight: "#9BCBEE",
+  };
+
+  // Helper: integer-snapped filled rect
+  function rect(ctx, x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  // Helper: crisp outlined pixel box with 1px ink border
+  function box(ctx, x, y, w, h, fill, border = PAL.ink) {
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    rect(ctx, x, y, w, h, border);
+    if (w > 2 && h > 2) rect(ctx, x + 1, y + 1, w - 2, h - 2, fill);
+  }
+
+  // Helper: draw 1px pixel art matrix string array with color map
+  function drawMatrix(ctx, matrix, palette, ox, oy, scale = 1) {
+    ox = Math.round(ox);
+    oy = Math.round(oy);
+    for (let r = 0; r < matrix.length; r++) {
+      const row = matrix[r];
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c];
+        if (ch === "." || ch === " ") continue;
+        const col = palette[ch];
+        if (!col) continue;
+        ctx.fillStyle = col;
+        ctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
+      }
+    }
+  }
+
+  // Helper: generate crisp data-URL icon from a tiny pixel matrix
+  const iconCache = {};
+  function iconDataUrl(name, scale = 3) {
+    const key = `${name}_${scale}`;
+    if (iconCache[key]) return iconCache[key];
+    const def = ICONS[name];
+    if (!def) return "";
+    const h = def.m.length;
+    const w = def.m[0].length;
+    const c = document.createElement("canvas");
+    c.width = w * scale;
+    c.height = h * scale;
+    const cx = c.getContext("2d");
+    cx.imageSmoothingEnabled = false;
+    drawMatrix(cx, def.m, def.p, 0, 0, scale);
+    const url = c.toDataURL("image/png");
+    iconCache[key] = url;
+    return url;
+  }
+
+  // Original 12x12 pixel icons (replaces system emojis in UI)
+  const ICONS = {
+    glove: {
+      p: { k: PAL.ink, r: PAL.coral, l: PAL.coralLight, d: PAL.coralDark, w: PAL.cream },
+      m: [
+        "..kkkkkk....",
+        ".krlrrrrk...",
+        "krllrrrrrk..",
+        "krrrrrrrrk..",
+        "krrrrrrddk..",
+        "krrrrddddk..",
+        ".krrrddddk..",
+        "..kwwwwwk...",
+        "..kwdddwk...",
+        "..kwwwwwk...",
+        "...kkkkk....",
+        "............",
+      ],
+    },
+    pan: {
+      p: { k: PAL.ink, g: PAL.grayDark, s: PAL.grayLight, m: PAL.gray, e: PAL.sun, w: PAL.shirtWhite },
+      m: [
+        "............",
+        "..kkkkk.....",
+        ".ksmmmmk....",
+        "ksgwwwmmk...",
+        "kmgwewmmk...",
+        "kmwwwwmmkkkk",
+        ".kmmmmgkgggg",
+        "..kkkkk.kkkk",
+        "............",
+        "............",
+        "............",
+        "............",
+      ],
+    },
+    stretch: {
+      p: { k: PAL.ink, s: PAL.skin, h: PAL.hairDark, g: PAL.plant, l: PAL.plantLight, y: PAL.sun },
+      m: [
+        ".k.y....y.k.",
+        ".ks.kkkk.sk.",
+        ".ks.khhk.sk.",
+        "..k.kssk.k..",
+        "..kggggggk..",
+        "...kgllgk...",
+        "...kggggk...",
+        "...kggggk...",
+        "...k.kk.k...",
+        "...k.kk.k...",
+        "..kk.kk.kk..",
+        "............",
+      ],
+    },
+    coffee: {
+      p: { k: PAL.ink, w: PAL.cream, c: PAL.wood, d: PAL.woodDark, s: PAL.skyLight },
+      m: [
+        "...s...s....",
+        "....s...s...",
+        "..kkkkkkkk..",
+        ".kwccccccwk.",
+        ".kwddddddwkk",
+        ".kwccccccw.k",
+        ".kwccccccw.k",
+        ".kwddddddwkk",
+        "..kwwwwwwk..",
+        "...kkkkkk...",
+        ".kkkkkkkkkk.",
+        "............",
+      ],
+    },
+    camera: {
+      p: { k: PAL.ink, b: PAL.suitLight, d: PAL.suit, s: PAL.skyLight, g: PAL.skyDeep, r: PAL.coral },
+      m: [
+        "............",
+        "....kkkk....",
+        ".kkkbdddkkk.",
+        "kbbbbbbbbbdk",
+        "kbbkkkbbbrdk",
+        "kbkssskbbbdk",
+        "kbksggkbbbdk",
+        "kbkssskbbbdk",
+        "kbbkkkbbbbdk",
+        "kddddddddddk",
+        ".kkkkkkkkkk.",
+        "............",
+      ],
+    },
+    sound: {
+      p: { k: PAL.ink, g: PAL.sun, w: PAL.cream, d: PAL.sunDark },
+      m: [
+        ".....kk.....",
+        "....kgk..k..",
+        "..kkggk...k.",
+        ".kwwggk.k.k.",
+        ".kwgggk..kk.",
+        ".kwgggk..kk.",
+        ".kwddgk.k.k.",
+        ".kwwddk...k.",
+        "..kkddk..k..",
+        "....kk......",
+        "............",
+        "............",
+      ],
+    },
+    mute: {
+      p: { k: PAL.ink, g: PAL.gray, d: PAL.grayDark, r: PAL.coral },
+      m: [
+        ".....kk.....",
+        "....kgk.....",
+        "..kkggk.r.r.",
+        ".kggggk..r..",
+        ".kggggk.r.r.",
+        ".kgddgk..r..",
+        ".kgddgk.r.r.",
+        "..kkddk.....",
+        "....kk......",
+        "............",
+        "............",
+        "............",
+      ],
+    },
+    trophy: {
+      p: { k: PAL.ink, y: PAL.sun, l: PAL.sunLight, d: PAL.sunDark, w: PAL.woodDark },
+      m: [
+        ".kkkkkkkkkk.",
+        "kkylyyyyydkk",
+        "k.kyyyyyyd.k",
+        "k.klyyyyyd.k",
+        ".kkkyyyddkk.",
+        "...kyyddk...",
+        "....kydk....",
+        "....kydk...",
+        "...kddddk...",
+        "..kwwwwwwk..",
+        "..kkkkkkkk..",
+        "............",
+      ],
+    },
+    medal: {
+      p: { k: PAL.ink, r: PAL.coral, b: PAL.sky, y: PAL.sun, l: PAL.sunLight, d: PAL.sunDark },
+      m: [
+        "..kk....kk..",
+        ".krbk..krbk.",
+        "..krbkkrbk..",
+        "...kkrkkk...",
+        "...kyylyk...",
+        "..kylyyyyk..",
+        "..kyyyydyk..",
+        "..kyydddyk..",
+        "...kddddk...",
+        "....kkkk....",
+        "............",
+        "............",
+      ],
+    },
+    star: {
+      p: { k: PAL.ink, y: PAL.sun, l: PAL.sunLight, d: PAL.sunDark },
+      m: [
+        ".....kk.....",
+        "....kyyk....",
+        "....klyk....",
+        ".kkklyyykkk.",
+        "kylllyyyyyyk",
+        ".klyyyyyydk.",
+        "..kyyyyydk..",
+        "..kyydydyk..",
+        ".kyyd..kdyk.",
+        ".kkk....kkk.",
+        "............",
+        "............",
+      ],
+    },
+    clock: {
+      p: { k: PAL.ink, w: PAL.cream, b: PAL.wood, r: PAL.coral },
+      m: [
+        "...kkkkkk...",
+        "..kbbbbbbk..",
+        ".kbwwwwwwbk.",
+        ".kbwwkwwwbk.",
+        ".kbwwkwwwbk.",
+        ".kbwwkkrrbk.",
+        ".kbwwwwwwbk.",
+        ".kbwwwwwwbk.",
+        "..kbbbbbbk..",
+        "...kkkkkk...",
+        "............",
+        "............",
+      ],
+    },
+    lock: {
+      p: { k: PAL.ink, g: PAL.grayLight, y: PAL.sun, d: PAL.sunDark },
+      m: [
+        "...kkkkkk...",
+        "..kgg..ggk..",
+        "..kg....gk..",
+        "..kg....gk..",
+        ".kkkkkkkkkk.",
+        ".kyyyyyyyyk.",
+        ".kyyykkyyyk.",
+        ".kyyykkyyyk.",
+        ".kyydddddyk.",
+        ".kkkkkkkkkk.",
+        "............",
+        "............",
+      ],
+    },
+    bolt: {
+      p: { k: PAL.ink, y: PAL.sun, l: PAL.sunLight, d: PAL.sunDark },
+      m: [
+        ".....kkkk...",
+        "....kylyk...",
+        "...kylyk....",
+        "..kyyykkkk..",
+        ".klyyyyyydk.",
+        "..kkkkkydk..",
+        ".....kyyk...",
+        "....kyyk....",
+        "...kyyk.....",
+        "...kkk......",
+        "............",
+        "............",
+      ],
+    },
+    heart: {
+      p: { k: PAL.ink, r: PAL.coral, l: PAL.coralLight, d: PAL.coralDark },
+      m: [
+        "............",
+        ".kkk....kkk.",
+        "kllrk..krrrk",
+        "klrrrrrrrrrk",
+        "krrrrrrrrrdk",
+        ".krrrrrrrdk.",
+        "..krrrrrdk..",
+        "...krrrdk...",
+        "....krdk....",
+        ".....kk.....",
+        "............",
+        "............",
+      ],
+    },
+    share: {
+      p: { k: PAL.ink, t: PAL.teal, l: PAL.cream },
+      m: [
+        "........kkk.",
+        ".......ktltk",
+        "......k.kkk.",
+        ".....k......",
+        ".kkkk.......",
+        "ktltkk......",
+        ".kkkk.k.....",
+        ".......k.kk.",
+        ".......ktltk",
+        "........kkk.",
+        "............",
+        "............",
+      ],
+    },
+  };
+
+  // Helper: Draw a cozy 2.5D pixel worker character
+  // pose: 'type' | 'idle' | 'stretch' | 'punch' | 'calm' | 'cheer' | 'deflect'
+  function drawWorker(ctx, x, y, opts = {}) {
+    const {
+      shirt = PAL.teal,
+      shirtLight = "#8CE0D6",
+      hair = PAL.hairDark,
+      pose = "idle",
+      frame = 0,
+      facing = 1, // 1 right, -1 left
+      scale = 1,
+      blush = false,
+      sweat = false,
+      blink = false,
+      glasses = false,
+    } = opts;
+
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(facing * scale, scale);
+
+    const bob = (pose === "idle" || pose === "calm") ? (frame % 2 === 1 ? -1 : 0)
+      : pose === "cheer" ? (frame % 2 === 1 ? -3 : 0)
+      : pose === "punch" ? (frame % 2 === 1 ? -1 : 0)
+      : 0;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(56, 45, 50, 0.24)";
+    ctx.fillRect(-7, -1, 14, 3);
+
+    // Legs / feet
+    rect(ctx, -5, -6, 4, 5, PAL.ink);
+    rect(ctx, 1, -6, 4, 5, PAL.ink);
+    rect(ctx, -4, -6, 2, 4, PAL.suit);
+    rect(ctx, 2, -6, 2, 4, PAL.suit);
+
+    // Body / shirt
+    const by = -15 + bob;
+    box(ctx, -6, by, 12, 10, shirt);
+    rect(ctx, -4, by + 1, 5, 2, shirtLight);
+
+    // Arms based on pose
+    if (pose === "stretch") {
+      // Both arms raised high!
+      const lift = frame % 2 === 0 ? -1 : -3;
+      box(ctx, -8, by - 9 + lift, 3, 10, shirt);
+      box(ctx, 5, by - 9 + lift, 3, 10, shirt);
+      box(ctx, -8, by - 12 + lift, 3, 3, PAL.skin);
+      box(ctx, 5, by - 12 + lift, 3, 3, PAL.skin);
+    } else if (pose === "cheer") {
+      const lift = frame % 2 === 0 ? -2 : -4;
+      box(ctx, -9, by - 8 + lift, 4, 9, shirt);
+      box(ctx, 5, by - 8 + lift, 4, 9, shirt);
+      box(ctx, -9, by - 11 + lift, 3, 3, PAL.skin);
+      box(ctx, 6, by - 11 + lift, 3, 3, PAL.skin);
+    } else if (pose === "punch") {
+      // One arm forward wearing red boxing glove!
+      const ext = frame % 2 === 1 ? 5 : 2;
+      box(ctx, -7, by + 1, 3, 6, shirt);
+      box(ctx, 4, by + 1, ext + 4, 4, shirt);
+      box(ctx, 6 + ext, by - 1, 6, 6, PAL.coral);
+      rect(ctx, 8 + ext, by, 3, 2, PAL.coralLight);
+    } else if (pose === "deflect") {
+      box(ctx, -9, by - 1, 4, 5, shirt);
+      box(ctx, 5, by - 3, 4, 6, shirt);
+      // Tiny frying pan in right hand
+      box(ctx, 8, by - 6, 6, 5, PAL.grayDark);
+      rect(ctx, 9, by - 5, 3, 2, PAL.grayLight);
+    } else if (pose === "type") {
+      const tap = frame % 2;
+      box(ctx, -7, by + 2, 3, 5, shirt);
+      box(ctx, 4, by + 2 + tap, 4, 4, shirt);
+      rect(ctx, 6, by + 5 + tap, 2, 2, PAL.skin);
+    } else {
+      // Idle / calm
+      box(ctx, -8, by + 1, 3, 6, shirt);
+      box(ctx, 5, by + 1, 3, 6, shirt);
+      rect(ctx, -7, by + 6, 2, 2, PAL.skin);
+      rect(ctx, 5, by + 6, 2, 2, PAL.skin);
+    }
+
+    // Head
+    const hy = by - 11;
+    box(ctx, -6, hy, 12, 12, PAL.skin);
+    // Hair cap
+    box(ctx, -7, hy - 2, 14, 5, hair);
+    rect(ctx, -6, hy + 2, 3, 3, hair);
+    rect(ctx, 4, hy + 2, 2, 2, hair);
+    // Highlight on hair
+    rect(ctx, -4, hy - 1, 5, 1, PAL.inkSoft);
+
+    // Eyes
+    if (blink || pose === "calm") {
+      rect(ctx, -3, hy + 6, 2, 1, PAL.ink);
+      rect(ctx, 2, hy + 6, 2, 1, PAL.ink);
+    } else if (pose === "cheer" || pose === "stretch") {
+      // Happy arc eyes
+      rect(ctx, -3, hy + 5, 2, 1, PAL.ink);
+      rect(ctx, 2, hy + 5, 2, 1, PAL.ink);
+      rect(ctx, -1, hy + 8, 3, 1, PAL.coral);
+    } else {
+      rect(ctx, -3, hy + 5, 2, 2, PAL.ink);
+      rect(ctx, 2, hy + 5, 2, 2, PAL.ink);
+    }
+
+    if (glasses) {
+      rect(ctx, -4, hy + 4, 4, 4, "rgba(135,201,232,0.4)");
+      rect(ctx, 1, hy + 4, 4, 4, "rgba(135,201,232,0.4)");
+      rect(ctx, 0, hy + 5, 1, 1, PAL.ink);
+    }
+
+    if (blush || pose === "cheer") {
+      rect(ctx, -5, hy + 7, 2, 1, PAL.coralLight);
+      rect(ctx, 4, hy + 7, 2, 1, PAL.coralLight);
+    }
+
+    if (sweat) {
+      rect(ctx, 6, hy + 2 + (frame % 2), 2, 3, PAL.sky);
+    }
+
+    ctx.restore();
+  }
+
+  // Boss NPC (dark suit, red tie, glasses, grumpy brows)
+  function drawBoss(ctx, x, y, opts = {}) {
+    const {
+      facing = 1,
+      frame = 0,
+      scale = 1,
+      alert = false, // '!' bubble
+      clipboard = true,
+      dizzy = false,
+    } = opts;
+
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(facing * scale, scale);
+
+    const step = frame % 2 === 1 ? -1 : 0;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(56, 45, 50, 0.28)";
+    ctx.fillRect(-8, -1, 16, 3);
+
+    // Legs walk
+    rect(ctx, -5, -7 + step, 4, 6, PAL.ink);
+    rect(ctx, 1, -7 - step, 4, 6, PAL.ink);
+    rect(ctx, -4, -7 + step, 2, 5, PAL.suit);
+    rect(ctx, 2, -7 - step, 2, 5, PAL.suit);
+
+    // Suit torso
+    const by = -18;
+    box(ctx, -7, by, 14, 12, PAL.suit);
+    rect(ctx, -3, by + 1, 6, 8, PAL.shirtWhite);
+    // Red tie
+    rect(ctx, -1, by + 2, 2, 8, PAL.coral);
+
+    // Arms
+    box(ctx, -9, by + 1, 3, 7, PAL.suitLight);
+    if (clipboard) {
+      box(ctx, 6, by + 2, 4, 6, PAL.suitLight);
+      box(ctx, 7, by + 1, 6, 7, PAL.wood);
+      rect(ctx, 8, by + 2, 4, 5, PAL.cream);
+    } else {
+      box(ctx, 6, by + 1, 3, 7, PAL.suitLight);
+    }
+
+    // Head
+    const hy = by - 12;
+    box(ctx, -7, hy, 14, 12, PAL.skin);
+    // Slicked-back hair
+    box(ctx, -7, hy - 2, 14, 4, PAL.grayDark);
+    rect(ctx, -5, hy - 1, 10, 1, PAL.gray);
+    // Stern glasses + brows
+    rect(ctx, -5, hy + 4, 4, 1, PAL.ink);
+    rect(ctx, 1, hy + 4, 4, 1, PAL.ink);
+    rect(ctx, -4, hy + 5, 3, 3, PAL.ink);
+    rect(ctx, 1, hy + 5, 3, 3, PAL.ink);
+    rect(ctx, -3, hy + 6, 1, 1, PAL.skyLight);
+    rect(ctx, 2, hy + 6, 1, 1, PAL.skyLight);
+    // Frown
+    rect(ctx, -2, hy + 9, 4, 1, PAL.ink);
+
+    ctx.restore();
+
+    if (alert) {
+      // Floating red '!' pixel bubble
+      const bx = Math.round(x);
+      const by = Math.round(y - 42 * scale);
+      box(ctx, bx - 5, by - 9, 10, 12, PAL.coral);
+      rect(ctx, bx - 1, by - 7, 2, 5, PAL.cream);
+      rect(ctx, bx - 1, by, 2, 2, PAL.cream);
+    }
+    if (dizzy) {
+      const a = Date.now() / 220;
+      const sx = Math.round(x + Math.cos(a) * 10 * scale);
+      const sy = Math.round(y - 34 * scale + Math.sin(a) * 3 * scale);
+      rect(ctx, sx, sy, 3, 3, PAL.sun);
+      rect(ctx, sx + 1, sy - 1, 1, 5, PAL.sunLight);
+    }
+  }
+
+  // Potted pixel plant (sways gently)
+  function drawPlant(ctx, x, y, frame = 0, variant = 0) {
+    x = Math.round(x); y = Math.round(y);
+    const sway = frame % 2 === 1 ? 1 : 0;
+    // Shadow
+    ctx.fillStyle = "rgba(56,45,50,0.2)";
+    ctx.fillRect(x - 6, y - 1, 12, 3);
+    // Pot
+    box(ctx, x - 5, y - 9, 10, 9, PAL.coral);
+    rect(ctx, x - 6, y - 11, 12, 3, PAL.coralLight);
+    rect(ctx, x - 6, y - 11, 12, 1, PAL.ink);
+    rect(ctx, x - 4, y - 8, 2, 7, PAL.coralLight);
+    // Leaves
+    if (variant === 0) {
+      box(ctx, x - 7 + sway, y - 20, 6, 8, PAL.plant);
+      rect(ctx, x - 6 + sway, y - 19, 3, 3, PAL.plantLight);
+      box(ctx, x + 1 + sway, y - 23, 6, 10, PAL.plant);
+      rect(ctx, x + 2 + sway, y - 22, 3, 4, PAL.plantLight);
+      box(ctx, x - 3 + sway, y - 26, 6, 8, PAL.plantDark);
+      rect(ctx, x - 2 + sway, y - 25, 3, 3, PAL.plant);
+    } else {
+      box(ctx, x - 3 + sway, y - 22, 6, 12, PAL.plant);
+      rect(ctx, x - 2 + sway, y - 21, 2, 9, PAL.plantLight);
+      box(ctx, x - 7 + sway, y - 17, 4, 5, PAL.plantDark);
+      box(ctx, x + 3 + sway, y - 19, 4, 5, PAL.plant);
+    }
+  }
+
+  // Wooden office desk (2.5D top-down bevel)
+  function drawDesk(ctx, x, y, w = 54, h = 24) {
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    // Contact shadow
+    ctx.fillStyle = "rgba(56,45,50,0.22)";
+    ctx.fillRect(x + 2, y + h, w, 4);
+    // Legs / front panel
+    box(ctx, x + 2, y + 10, w - 4, h - 10, PAL.woodDark);
+    box(ctx, x + 4, y + 12, 12, h - 14, PAL.wood);
+    box(ctx, x + w - 16, y + 12, 12, h - 14, PAL.wood);
+    rect(ctx, x + 9, y + 16, 3, 1, PAL.sun);
+    rect(ctx, x + w - 11, y + 16, 3, 1, PAL.sun);
+    // Tabletop
+    box(ctx, x, y, w, 12, PAL.wood);
+    rect(ctx, x + 1, y + 1, w - 2, 4, PAL.woodLight);
+    rect(ctx, x + 1, y + 9, w - 2, 2, PAL.woodDark);
+  }
+
+  // Retro CRT / LCD monitor with blinking pixel screen
+  function drawMonitor(ctx, x, y, w = 22, h = 16, blink = 0, screenColor = PAL.skyLight) {
+    x = Math.round(x); y = Math.round(y);
+    // Stand
+    rect(ctx, x + w / 2 - 2, y + h, 4, 3, PAL.ink);
+    rect(ctx, x + w / 2 - 5, y + h + 2, 10, 2, PAL.ink);
+    // Bezel
+    box(ctx, x, y, w, h, PAL.creamDark);
+    rect(ctx, x + 1, y + 1, w - 2, 2, PAL.cream);
+    // Screen
+    box(ctx, x + 2, y + 2, w - 4, h - 5, blink % 2 === 0 ? screenColor : PAL.sky);
+    // Pixel code lines
+    rect(ctx, x + 4, y + 4, Math.max(4, w - 10), 1, PAL.cream);
+    rect(ctx, x + 4, y + 6, Math.max(3, w - 12), 1, PAL.cream);
+    if (blink % 2 === 0) rect(ctx, x + 4, y + 8, 5, 1, PAL.coral);
+    // Power LED
+    rect(ctx, x + w - 4, y + h - 2, 2, 1, PAL.plantLight);
+  }
+
+  // Steaming coffee mug
+  function drawCoffeeMug(ctx, x, y, tick = 0) {
+    x = Math.round(x); y = Math.round(y);
+    box(ctx, x, y, 6, 6, PAL.cream);
+    rect(ctx, x + 1, y + 1, 4, 2, PAL.woodDark);
+    rect(ctx, x + 5, y + 2, 2, 2, PAL.ink);
+    // Rising steam pixels
+    const sy = Math.floor(tick * 2) % 4;
+    ctx.fillStyle = "rgba(255,243,214,0.85)";
+    ctx.fillRect(x + 1, y - 3 - sy, 1, 2);
+    ctx.fillRect(x + 4, y - 5 - ((sy + 2) % 4), 1, 2);
+  }
+
+  // Water cooler
+  function drawWaterCooler(ctx, x, y, frame = 0) {
+    x = Math.round(x); y = Math.round(y);
+    ctx.fillStyle = "rgba(56,45,50,0.2)";
+    ctx.fillRect(x - 1, y - 1, 14, 3);
+    // Body
+    box(ctx, x, y - 20, 12, 20, PAL.cream);
+    rect(ctx, x + 1, y - 19, 3, 18, "#FFFFFF");
+    // Taps
+    rect(ctx, x + 3, y - 12, 2, 2, PAL.coral);
+    rect(ctx, x + 7, y - 12, 2, 2, PAL.skyDeep);
+    // Water jug on top
+    box(ctx, x + 2, y - 31, 8, 12, PAL.sky);
+    rect(ctx, x + 3, y - 30, 3, 9, PAL.skyLight);
+    if (frame % 2 === 0) rect(ctx, x + 5, y - 24, 1, 1, PAL.cream);
+  }
+
+  // Hanging Boss-shaped punching bag
+  function drawPunchingBag(ctx, x, y, sway = 0, hitFlash = false) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.rotate(sway);
+    // Chain from ceiling
+    rect(ctx, -1, 0, 2, 12, PAL.grayDark);
+    rect(ctx, -2, 11, 4, 2, PAL.gray);
+    // Bag body
+    box(ctx, -9, 13, 18, 30, hitFlash ? PAL.coralLight : PAL.coral);
+    rect(ctx, -7, 15, 5, 26, hitFlash ? PAL.cream : PAL.coralLight);
+    rect(ctx, 4, 15, 4, 26, PAL.coralDark);
+    // Band around top
+    rect(ctx, -9, 16, 18, 3, PAL.sun);
+    // Funny taped boss face on the bag
+    box(ctx, -6, 21, 12, 11, PAL.cream);
+    rect(ctx, -4, 24, 2, 2, PAL.ink);
+    rect(ctx, 2, 24, 2, 2, PAL.ink);
+    rect(ctx, -3, 28, 6, 1, PAL.ink);
+    // Tie drawn on bag
+    rect(ctx, -1, 32, 2, 8, PAL.ink);
+    ctx.restore();
+  }
+
+  // Stack of papers
+  function drawPaperStack(ctx, x, y, layers = 4) {
+    x = Math.round(x); y = Math.round(y);
+    for (let i = 0; i < layers; i++) {
+      const off = (i % 2 === 0 ? 0 : 1);
+      box(ctx, x + off, y - i * 3, 14, 4, i % 2 === 0 ? PAL.cream : PAL.creamMid);
+      rect(ctx, x + off + 2, y - i * 3 + 1, 8, 1, PAL.grayLight);
+    }
+  }
+
+  // Pixel frying pan (static or spinning)
+  function drawFryingPan(ctx, x, y, angle = 0) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.rotate(angle);
+    box(ctx, -7, -5, 11, 10, PAL.grayDark);
+    rect(ctx, -5, -3, 6, 5, PAL.gray);
+    rect(ctx, -4, -2, 3, 2, PAL.grayLight);
+    box(ctx, 3, -2, 7, 4, PAL.woodDark);
+    ctx.restore();
+  }
+
+  // Replace any [data-pixel-icon="name"] element with a crisp pixel <img>
+  function hydrateIcons(root = document) {
+    root.querySelectorAll("[data-pixel-icon]").forEach((el) => {
+      const name = el.getAttribute("data-pixel-icon");
+      const size = Number(el.getAttribute("data-icon-size")) || 18;
+      const url = iconDataUrl(name, 3);
+      if (!url) return;
+      el.innerHTML = `<img src="${url}" width="${size}" height="${size}" class="px-icon" alt="" />`;
+    });
+  }
+
+  return {
+    PAL,
+    rect,
+    box,
+    drawMatrix,
+    iconDataUrl,
+    hydrateIcons,
+    drawWorker,
+    drawBoss,
+    drawPlant,
+    drawDesk,
+    drawMonitor,
+    drawCoffeeMug,
+    drawWaterCooler,
+    drawPunchingBag,
+    drawPaperStack,
+    drawFryingPan,
+  };
+})();
+
+</script>
+  <script>
+// Full-screen interactive 2.5D Pixel Office Lobby (480x270 native pixel resolution)
+window.OfficeLobby = (() => {
+  const {
+    PAL,
+    rect,
+    box,
+    drawWorker,
+    drawBoss,
+    drawPlant,
+    drawDesk,
+    drawMonitor,
+    drawCoffeeMug,
+    drawWaterCooler,
+    drawPunchingBag,
+    drawPaperStack,
+    drawFryingPan,
+  } = window.PixelArt;
+
+  const W = 480;
+  const H = 270;
+
+  // Interactive zone definitions (in 480x270 native coords)
+  const ZONES = [
+    { id: "punch", x: 18, y: 128, w: 158, h: 124, accent: PAL.coral },
+    { id: "blame", x: 146, y: 80, w: 112, h: 86, accent: PAL.sun },
+    { id: "stretch", x: 266, y: 80, w: 122, h: 86, accent: PAL.plant },
+    { id: "calm", x: 304, y: 128, w: 158, h: 124, accent: PAL.purple },
+  ];
+
+  let canvas = null;
+  let ctx = null;
+  let rafId = null;
+  let running = false;
+  let hoveredId = null;
+  let startTime = 0;
+  let lastFrame = 0;
+
+  // Respect prefers-reduced-motion
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function init(canvasEl) {
+    canvas = canvasEl;
+    canvas.width = W;
+    canvas.height = H;
+    ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    startTime = performance.now();
+  }
+
+  function setHovered(id) {
+    hoveredId = id;
+  }
+
+  function start() {
+    if (running || !canvas) return;
+    running = true;
+    lastFrame = performance.now();
+    loop(lastFrame);
+  }
+
+  function stop() {
+    running = false;
+    cancelAnimationFrame(rafId);
+  }
+
+  function loop(ts) {
+    if (!running) return;
+    const t = reduceMotion ? 0 : (ts - startTime) / 1000;
+    render(t);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function render(t) {
+    const f4 = Math.floor(t * 4);   // 4 FPS gentle idle
+    const f6 = Math.floor(t * 6);   // 6 FPS pixel animation
+    const f8 = Math.floor(t * 8);   // 8 FPS lively action
+
+    ctx.imageSmoothingEnabled = false;
+
+    // 1. Sky & City Window Panorama (back wall y: 0..76)
+    rect(ctx, 0, 0, W, 94, PAL.wall);
+    rect(ctx, 0, 88, W, 6, PAL.wallShade);
+    rect(ctx, 0, 92, W, 2, PAL.woodDark); // baseboard
+
+    // Large panoramic office windows
+    const winPanels = [
+      { x: 26, w: 126 },
+      { x: 176, w: 128 },
+      { x: 328, w: 126 },
+    ];
+    winPanels.forEach((wp) => {
+      // Frame
+      box(ctx, wp.x - 3, 10, wp.w + 6, 62, PAL.wood);
+      rect(ctx, wp.x, 13, wp.w, 56, PAL.sky);
+      rect(ctx, wp.x, 13, wp.w, 16, PAL.skyLight);
+
+      // Slow drifting pixel clouds
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(wp.x, 13, wp.w, 56);
+      ctx.clip();
+
+      const cloudX1 = wp.x + ((t * 5 + wp.x) % (wp.w + 48)) - 28;
+      const cloudX2 = wp.x + ((t * 3.2 + wp.x * 2) % (wp.w + 60)) - 34;
+      rect(ctx, cloudX1, 20, 22, 6, PAL.cream);
+      rect(ctx, cloudX1 + 4, 17, 12, 4, "#FFFFFF");
+      rect(ctx, cloudX2, 32, 18, 5, PAL.cream);
+      rect(ctx, cloudX2 + 3, 29, 10, 4, "#FFFFFF");
+
+      // Distant city skyline silhouettes
+      const buildings = [
+        [0, 38, 18, 32, "#79B5D6"],
+        [16, 44, 14, 26, "#6EA6C8"],
+        [28, 30, 22, 40, "#75B1D1"],
+        [52, 42, 16, 28, "#639CC0"],
+        [66, 35, 24, 35, "#74AED0"],
+        [92, 46, 18, 24, "#67A0C2"],
+        [108, 33, 20, 37, "#79B5D6"],
+      ];
+      buildings.forEach(([bx, by, bw, bh, bc]) => {
+        rect(ctx, wp.x + bx, by, bw, bh, bc);
+        // Tiny warm sunlit windows
+        for (let wy = by + 4; wy < 64; wy += 6) {
+          for (let wx = bx + 3; wx < bx + bw - 3; wx += 5) {
+            if ((wx + wy) % 3 !== 0) {
+              rect(ctx, wp.x + wx, wy, 2, 2, "rgba(255,243,214,0.65)");
+            }
+          }
+        }
+      });
+      ctx.restore();
+
+      // Mullion divider
+      rect(ctx, wp.x + wp.w / 2 - 1, 13, 2, 56, PAL.wood);
+      rect(ctx, wp.x, 42, wp.w, 2, PAL.wood);
+      // Window sill
+      box(ctx, wp.x - 5, 70, wp.w + 10, 5, PAL.woodLight);
+      rect(ctx, wp.x - 5, 74, wp.w + 10, 2, PAL.woodDark);
+    });
+
+    // Wall Clock (between window 1 & 2)
+    box(ctx, 157, 18, 15, 15, PAL.wood);
+    rect(ctx, 159, 20, 11, 11, PAL.cream);
+    rect(ctx, 164, 22, 1, 4, PAL.ink);
+    const secHand = Math.floor(t) % 4;
+    rect(ctx, 164 + (secHand === 1 ? 2 : secHand === 3 ? -2 : 0), 25 + (secHand === 2 ? 2 : secHand === 0 ? -1 : 0), 2, 1, PAL.coral);
+
+    // Calendar with red deadline (between window 2 & 3)
+    box(ctx, 307, 18, 17, 19, PAL.cream);
+    rect(ctx, 308, 19, 15, 4, PAL.coral);
+    rect(ctx, 310, 26, 2, 2, PAL.gray);
+    rect(ctx, 314, 26, 2, 2, PAL.gray);
+    rect(ctx, 318, 26, 2, 2, PAL.coral); // DDL!
+    rect(ctx, 310, 30, 2, 2, PAL.gray);
+    rect(ctx, 314, 30, 2, 2, PAL.gray);
+
+    // Funny mini posters on side walls
+    box(ctx, 5, 18, 16, 22, PAL.cream);
+    rect(ctx, 7, 20, 12, 5, PAL.sun);
+    rect(ctx, 8, 28, 10, 2, PAL.ink);
+    rect(ctx, 8, 32, 7, 2, PAL.coral);
+
+    box(ctx, 459, 18, 16, 22, PAL.cream);
+    rect(ctx, 461, 20, 12, 5, PAL.plant);
+    rect(ctx, 462, 28, 10, 2, PAL.ink);
+    rect(ctx, 462, 32, 8, 2, PAL.purpleDark);
+
+    // 2. Wooden Floorboards (y: 94..270)
+    rect(ctx, 0, 94, W, H - 94, PAL.floorA);
+    for (let fy = 94; fy < H; fy += 14) {
+      if (((fy - 94) / 14) % 2 === 1) {
+        rect(ctx, 0, fy, W, 14, PAL.floorB);
+      }
+      rect(ctx, 0, fy, W, 1, PAL.floorLine);
+      const offset = (((fy - 94) / 14) % 2) * 28;
+      for (let fx = offset; fx < W; fx += 56) {
+        rect(ctx, fx, fy, 1, 14, PAL.floorLine);
+      }
+    }
+
+    // 3. Soft diagonal warm sunbeams from windows
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 226, 130, 0.14)";
+    winPanels.forEach((wp) => {
+      ctx.beginPath();
+      ctx.moveTo(wp.x, 75);
+      ctx.lineTo(wp.x + wp.w, 75);
+      ctx.lineTo(wp.x + wp.w + 40, H);
+      ctx.lineTo(wp.x + 12, H);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Decorative back-wall props
+    drawWaterCooler(ctx, 16, 110, f4);
+    drawPlant(ctx, 462, 112, f4, 0);
+    drawPlant(ctx, 240, 104, f4 + 1, 1);
+
+    // Zone rugs (ground layer)
+    const drawRug = (x, y, w, h, color, border, active) => {
+      box(ctx, x, y, w, h, active ? color : color, active ? PAL.cream : border);
+      rect(ctx, x + 2, y + 2, w - 4, h - 4, color);
+      if (active) {
+        ctx.fillStyle = "rgba(255, 243, 214, 0.28)";
+        ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+      }
+    };
+
+    // Rugs for the 4 zones
+    drawRug(22, 174, 144, 72, "#E8A295", PAL.coralDark, hoveredId === "punch");
+    drawRug(146, 112, 102, 54, "#F0D999", PAL.sunDark, hoveredId === "blame");
+    drawRug(270, 112, 114, 54, "#B8D6AA", PAL.plantDark, hoveredId === "stretch");
+    drawRug(312, 174, 146, 72, "#CEC4EB", PAL.purpleDark, hoveredId === "calm");
+
+    // ===== ZONE 2 (Left-Back): 甩锅大作战 =====
+    {
+      const active = hoveredId === "blame";
+      drawDesk(ctx, 164, 124, 62, 22);
+      drawPaperStack(ctx, 152, 134, 6);
+      drawPaperStack(ctx, 214, 122, 5);
+      drawMonitor(ctx, 180, 108, 22, 15, f4, PAL.sunLight);
+      // Worker deflecting / typing
+      drawWorker(ctx, 196, 158, {
+        shirt: PAL.sun,
+        shirtLight: PAL.sunLight,
+        hair: PAL.hairBrown,
+        pose: active ? "deflect" : (f4 % 6 === 0 ? "deflect" : "type"),
+        frame: active ? f8 : f4,
+        facing: 1,
+        sweat: true,
+      });
+      // Spinning frying pan floating slightly
+      const panY = 104 + Math.sin(t * 3.5) * (active ? 6 : 3);
+      drawFryingPan(ctx, 228, panY, t * (active ? 5.5 : 2.2));
+      // Popping chat bubble
+      const bOff = (Math.floor(t * 2) % 2) * 2;
+      box(ctx, 158, 96 - bOff, 22, 11, PAL.cream);
+      rect(ctx, 161, 100 - bOff, 14, 2, PAL.coral);
+      rect(ctx, 161, 103 - bOff, 9, 1, PAL.inkSoft);
+    }
+
+    // ===== ZONE 3 (Right-Back): 偷摸伸懒腰 =====
+    {
+      const active = hoveredId === "stretch";
+      drawDesk(ctx, 290, 124, 64, 22);
+      drawMonitor(ctx, 304, 108, 22, 15, f4 + 1, PAL.plantLight);
+      drawCoffeeMug(ctx, 336, 118, t);
+      const isStretching = active || (f4 % 8 < 4);
+      drawWorker(ctx, 326, 158, {
+        shirt: PAL.plant,
+        shirtLight: PAL.plantLight,
+        hair: PAL.hairDark,
+        pose: isStretching ? "stretch" : "type",
+        frame: active ? f8 : f4,
+        facing: -1,
+      });
+      if (isStretching) {
+        // Tiny yellow pixel sparkles above hands
+        const sp = f6 % 2;
+        rect(ctx, 314, 114 - sp * 2, 2, 2, PAL.sun);
+        rect(ctx, 338, 115 + sp * 2, 2, 2, PAL.sunLight);
+      }
+      // Small traffic light indicator on desk edge
+      box(ctx, 360, 108, 8, 18, PAL.ink);
+      rect(ctx, 362, 111, 4, 4, isStretching ? PAL.grayDark : PAL.coral);
+      rect(ctx, 362, 119, 4, 4, isStretching ? PAL.plantLight : PAL.grayDark);
+    }
+
+    // ===== Midground Patrolling Boss NPC =====
+    const bossCycle = (t * 24) % 360;
+    let bossX = 240;
+    let bossFacing = 1;
+    let bossAlert = false;
+    if (bossCycle < 140) {
+      bossX = 170 + bossCycle;
+      bossFacing = 1;
+    } else if (bossCycle < 180) {
+      bossX = 310;
+      bossFacing = 1;
+      bossAlert = true;
+    } else if (bossCycle < 320) {
+      bossX = 310 - (bossCycle - 180);
+      bossFacing = -1;
+    } else {
+      bossX = 170;
+      bossFacing = -1;
+      bossAlert = true;
+    }
+    drawBoss(ctx, bossX, 178, {
+      facing: bossFacing,
+      frame: Math.floor(t * 6),
+      alert: bossAlert,
+      clipboard: true,
+    });
+
+    // ===== ZONE 1 (Left-Front): 暴揍老板 PK =====
+    {
+      const active = hoveredId === "punch";
+      // Mini boxing ring ropes
+      rect(ctx, 26, 176, 4, 62, PAL.woodDark);
+      rect(ctx, 158, 176, 4, 62, PAL.woodDark);
+      rect(ctx, 28, 188, 132, 2, PAL.coral);
+      rect(ctx, 28, 200, 132, 2, PAL.cream);
+      rect(ctx, 28, 212, 132, 2, PAL.coral);
+
+      // Hanging boss-shaped punching bag
+      const bagSway = Math.sin(t * (active ? 8 : 2.6)) * (active ? 0.16 : 0.05);
+      drawPunchingBag(ctx, 114, 132, bagSway, active && f8 % 3 === 0);
+
+      // Ready worker throwing shadow punches
+      drawWorker(ctx, 72, 224, {
+        shirt: PAL.coral,
+        shirtLight: PAL.coralLight,
+        hair: PAL.hairDark,
+        pose: "punch",
+        frame: active ? f8 : f4,
+        facing: 1,
+        scale: 1.15,
+      });
+
+      // Tiny hit stars when hovered
+      if (active && f8 % 2 === 0) {
+        rect(ctx, 126, 158, 3, 3, PAL.sun);
+        rect(ctx, 100, 166, 3, 3, PAL.cream);
+      }
+
+      drawPlant(ctx, 18, 248, f4, 0);
+    }
+
+    // ===== ZONE 4 (Right-Front): 对线降压 =====
+    {
+      const active = hoveredId === "calm";
+      drawDesk(ctx, 344, 188, 86, 26);
+      drawMonitor(ctx, 358, 168, 28, 20, f6, PAL.purpleLight);
+      drawCoffeeMug(ctx, 404, 182, t * 1.3);
+      drawPaperStack(ctx, 416, 188, 3);
+
+      // Calm breathing ring behind worker
+      const pulse = 18 + Math.sin(t * 2.2) * 5;
+      ctx.save();
+      ctx.strokeStyle = active ? "rgba(116,100,171,0.75)" : "rgba(165,149,217,0.5)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(386, 206, pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Blinking calm worker
+      drawWorker(ctx, 386, 228, {
+        shirt: PAL.purple,
+        shirtLight: PAL.purpleLight,
+        hair: PAL.hairBrown,
+        pose: "calm",
+        frame: f4,
+        facing: -1,
+        scale: 1.15,
+        blink: active || (f4 % 6 === 0),
+        glasses: true,
+      });
+
+      // Floating urgent message pings from monitor
+      const pingY = 154 - ((t * 14) % 14);
+      box(ctx, 346, pingY, 18, 9, PAL.coral);
+      rect(ctx, 349, pingY + 3, 12, 2, PAL.cream);
+
+      drawPlant(ctx, 456, 248, f4 + 1, 1);
+    }
+
+    // Subtle soft warm vignette around edges
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
+  }
+
+  return { init, start, stop, setHovered, ZONES };
+})();
+
+</script>
+  <script>
+// Independent pixel-art layers. CSS lays out all controls and text.
+(()=>{
+const $=id=>document.getElementById(id), lobby=$('viewLobby')
+const ui=document.createElement('div')
+ui.id='officeUI';ui.lang='en'
+function surface(w,h){const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')}
+let c
+const N='#222a32',D='#181c20',K='#3c494a',L='#677772',C='#e8e2d2',W='#eee8d9',Y='#bdb097',O='#8e7a5b',R='#a55d53',B='#713f3c',G='#9cb4a3',M='#448986',T='#98a8a3',F='#cfa383',S='#a67562',H='#663d39',P='#84635c'
+function rect(x,y,w,h,z){c.fillStyle=z;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function box(x,y,w,h,z,a=N,k=1){rect(x,y,w,h,a);rect(x+k,y+k,w-2*k,h-2*k,z)}
+function at(x,y,fn,s=1){c.save();c.translate(x,y);c.scale(s,s);fn();c.restore()}
+function line(x,y,u,v,z,t=1){
+ let d=Math.max(Math.abs(x-u),Math.abs(y-v),1)
+ for(let i=0;i<=d;i++)rect(x+(u-x)*i/d,y+(v-y)*i/d,t,t,z)
+}
+function poly(z,...p){
+ const ys=p.filter((_,i)=>i%2)
+ for(let y=Math.min(...ys);y<Math.max(...ys);y++){
+  let xs=[]
+  for(let i=0;i<p.length;i+=2){let j=(i+2)%p.length,a=p[i+1],b=p[j+1]
+   if(y>=Math.min(a,b)&&y<Math.max(a,b))xs.push(Math.round(p[i]+(p[j]-p[i])*(y-a)/(b-a)))}
+  xs.sort((a,b)=>a-b);for(let i=0;i<xs.length;i+=2)rect(xs[i],y,xs[i+1]-xs[i],1,z)
+ }
+}
+function dot(x,y,s,z){rect(x-s,y,2*s+1,1,z);rect(x,y-s,1,2*s+1,z);rect(x-1,y-1,3,3,z)}
+function sprite(x,y,rows,pal,s=1){rows.split('/').forEach((row,j)=>[...row].forEach((k,i)=>{if(pal[k])rect(x+i*s,y+j*s,s,s,pal[k])}))}
+// Five columns per glyph, least significant bit at the top.
+const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:!?.,-/+%() '
+const columns=('7e0909097e 7f49494936 3e41414122 7f4141221c 7f49494941 7f09090901 3e4149497a 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f020c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 01017f0101 3f4040403f 1f2040201f 7f2018207f 6314081463 0304780403 6151494543 3e5149453e 00427f4000 6251494946 2241494936 1814127f10 2745454539 3c4a494930 0171090503 3649494936 064949291e 0036360000 00005f0000 0201510906 0060600000 0050300000 0808080808 4020100804 08083e0808 2313086462 001c224100 0041221c00 0000000000').split(' ')
+const glyph={}
+;[...chars].forEach((ch,i)=>glyph[ch]=columns[i].match(/../g).map(n=>parseInt(n,16)))
+function text(str,x,y,z=N,s=1,bold=0,italic=0){
+ let off=0
+ for(const ch of str.toUpperCase()){
+  const data=glyph[ch]||glyph[' ']
+  data.forEach((col,i)=>{for(let j=0;j<7;j++)if(col&(1<<j)){
+   let a=Math.round((off+i)*s),b=Math.round((off+i+1)*s),h=Math.round(j*s)
+   rect(x+a+Math.floor((6-j)*italic),y+h,b-a+bold,Math.round((j+1)*s)-h,z)
+  }})
+  off+=6
+ }
+}
+function center(str,x,y,z=N,s=1,b=0){text(str,x-Math.round((str.length*6-1)*s/2),y,z,s,b)}
+function mug(x,y,s=1){sprite(x,y,'...w...w../..w...w.../...w...w../........../kkkkkkkkk./kwwwwwwkkk/kwrrrwgk.k/kwrrrwgk.k/kwwrwwgkkk/kwwwwwgk../.kggggk.../..kkkk....',{w:W,k:D,r:R,g:'#a5bfd0'},s)}
+function trophy(x,y,s=1){sprite(x,y,'.kkkkkkkkk./.kyyyyyyok./kkwyyyyyokk/kywyyyyyoyk/kowyyyyyook/.kkoyyyokk./...koyok.../....kyk..../...koyok.../..kkkkkkk../..koyyyok../.kkkkkkkkk.',{k:D,y:Y,o:O,w:W},s)}
+function plant(x,y,s=1){at(x,y,()=>{
+ for(let [a,b] of [[-10,-2],[9,-7],[-6,-11],[3,-14],[10,-2]]){
+ line(0,0,a,b,N,3);line(0,0,a,b,'#458669',2)
+ box(a-2,b-2,6,6,'#67ad68');rect(a-1,b-1,3,2,'#acd571')}
+ box(-6,0,14,10,'#c55b42');box(-7,0,16,4,'#fa9460');rect(-4,4,3,5,'#ed8455')
+},s)}
+function blinds(x,y,w,h){
+ box(x,y,w,h,'#7b908b',K,2);rect(x+3,y+3,w-6,h-6,'#b6c1b8')
+ for(let j=y+4;j<y+h-4;j+=7){rect(x+2,j,w-4,3,'#8a9e99');rect(x+2,j,w-4,1,'#c1cbc0')}
+ for(let i=x+9;i<x+w-6;i+=34)rect(i,y+2,1,h-4,'#697e79')
+ rect(x,y+h-3,w,3,'#526461')
+}
+function room(){
+ rect(0,0,768,432,'#2a343d')
+ for(let x=-28;x<768;x+=154){
+  rect(x,44,142,110,'#252f36')
+  rect(x+3,47,136,104,'#3e4c50')
+  for(let y=49;y<150;y+=6){
+   rect(x+4,y,134,1,'#4c5a5b')
+   rect(x+4,y+1,134,2,'#354348')
+  }
+  rect(x+69,47,2,104,'#2e3a41')
+  rect(x+22,17,95,4,'#475453')
+ }
+ rect(0,162,768,174,'#334149')
+ for(let x=-60;x<768;x+=191){
+  box(x,189,150,94,'#3c4a4d','#2a343d',2)
+  rect(x+2,191,146,2,'#4b5a58')
+  rect(x+10,282,162,6,'#4b4a40')
+  rect(x+27,288,5,36,'#252f36')
+  rect(x+144,288,5,36,'#252f36')
+  box(x+51,232,43,29,'#303b42','#293239',2)
+  rect(x+70,261,5,7,'#293239')
+  rect(x+64,268,18,2,'#293239')
+ }
+ box(734,171,23,30,'#455f68','#26323a',2)
+ rect(737,174,16,2,'#536e73')
+ box(730,198,31,65,'#4e5a5c','#26323a',2)
+ box(735,207,21,23,'#353f47','#2a343d')
+ rect(738,211,4,2,'#6d5550');rect(747,211,4,2,'#536b6f')
+ rect(0,330,768,102,'#2a343d')
+ rect(0,328,768,3,'#424d50')
+ for(let x=-120;x<890;x+=78)line(x,349,384+(x-384)*1.5,431,'#303c44')
+}
+// Original office sprites
+function head(x,y,s=1,style=0,expression=0){
+ at(x,y,()=>{
+ const skin=[F,'#df8d5b','#ffcca0','#c68161'][style%4],hair=[N,'#884331','#e7ad54','#483244'][style%4]
+ rect(4,2,16,20,D);rect(2,6,20,13,D);rect(5,19,14,4,D)
+ rect(4,6,16,13,skin);rect(6,18,12,3,skin);rect(4,15,2,4,S);rect(6,20,10,1,S)
+ box(1,12,5,6,skin);rect(4,12,2,5,skin)
+ rect(1,3,20,5,D);rect(4,1,14,4,D);rect(0,5,6,7,D)
+ rect(2,4,18,3,hair);rect(5,2,12,3,hair);rect(1,6,4,5,hair)
+ if(style===0){rect(0,1,5,4,D);rect(2,0,2,4,D);rect(18,3,5,3,D);rect(3,5,6,2,K);rect(9,3,7,1,L);rect(6,7,3,3,D)}
+ if(style===1){rect(7,2,10,6,skin);rect(10,1,5,1,D);rect(5,4,2,3,O)}
+ if(style===2){rect(0,10,3,12,hair);rect(20,6,3,16,hair);rect(4,6,8,3,hair);rect(7,3,6,1,Y)}
+ for(const i of [9,16]){
+  if(expression===2)rect(i,13,4,1,D)
+  else {rect(i,11,4,4,W);rect(i+2,11,2,4,D)}
+  if(expression===1)line(i-1,i===9?8:10,i+3,i===9?10:8,D,2)
+  if(style===1){
+   const drop=expression===3&&i===16?2:0
+   box(i-1,10+drop,6,6,D);rect(i,11+drop,4,4,'#ddf1e6')
+   rect(i+1,12+drop,1,2,D);rect(13,12,3,1+drop,D)
+  }
+ }
+ rect(14,14,2,2,S);rect(7,15,3,1,'#ff866b')
+ if(expression===1){box(11,17,7,3,W);rect(12,18,5,1,W)}
+ else rect(12,18,5,1,D)
+ },s)
+}
+function glove(x,y,s,flip=false){at(x,y,()=>{
+ if(flip){c.translate(27,0);c.scale(-1,1)}
+ sprite(0,0,'......############...../....##rrrrrrrrrrrr##.../...#rrrhhhhhhhhrrrrr#../..#rrhhrrrrrrrrrrrbr#./.#rrhhrrrrrrrrrrrrrb#./.#rhhrrrrrrrrrrrrrrb#./#rrhrrrrrrrrrrrrrrrbb#/#rrrrrrrrrrrrrrrrrrbb#/#rrrrrrrrrrrrrrrrrrbb#/#rrrrrrrrrrrrrrrrrbbb#/#rrrrrrrrrrrrrrrbbbbb#/.#rrrrrrrrrrrbbbbbbb#./.#rrrrrrrrbbbbbbbbbb#./..#rrbbbbbbbbb####bb#./...#bbbbbbb###rrrr##../..ww######rrrrrrrb#.../.#wwwwww##rrrrrbb#..../.#wwwwwwww######...../..#wwwwwwwww#......../...#ggwwwww#........./....##ggww#........../......####...........',{r:'#a55d53',h:'#d1a38c',b:'#734039','#':D,w:W,g:'#87b1c6'})
+ },s)}
+function manager(x,y){at(x,y,()=>{
+ box(4,40,50,43,K,D,2);poly(W,13,43,45,43,30,70);rect(26,45,6,24,B)
+ head(4,0,2,1);box(0,62,62,27,'#899eab',N,2);rect(2,64,58,3,'#dee4cd')
+ box(9,68,45,12,Y);center('MANAGER',31,71)
+})}
+function starburst(x,y,s,z){at(x,y,()=>poly(z,-49,4,-19,-5,-39,-31,-10,-20,-3,-53,6,-21,35,-39,23,-11,55,-15,30,2,50,18,16,14,20,38,0,20,-25,42,-18,15,-46,22,-24,7),s)}
+function badge(x,y,str,bg,fg=N){
+ let w=str.length*8+12
+ rect(x+2,y+3,w,19,N);box(x,y,w,19,bg,D,2)
+ center(str,x+w/2,y+5,fg,1.32);poly(D,x+9,y+19,x+16,y+19,x+9,y+26)
+}
+function hero(){
+ rect(0,0,508,180,'#c6c6b5')
+ blinds(260,-5,125,95);blinds(391,-5,118,95)
+ box(259,86,253,95,'#697e79',N,2);rect(259,89,252,4,T)
+ rect(0,0,224,180,'#e8e2d2')
+ for(let j=0;j<180;j+=2){
+ let w=65-Math.floor(j*.32)
+ rect(223,j,w,2,'#e8e2d2')
+ for(let i=0;i<16;i+=2)if((i+j)%4===0)rect(223+w+i,j,2,2,'#e8e2d2')
+ }
+ for(let i=0;i<19;i++)line(376,93,241,(i*21)%180,i%2?'#b3ac92':'#e4decb',i%3+1)
+ manager(446,91)
+ starburst(404,81,1.35,N);starburst(404,81,1.26,Y);starburst(404,81,1,W)
+ // Shirt, necktie and outstretched arm
+ poly(D,238,180,258,131,280,117,309,115,347,107,376,87,395,110,365,136,333,150,332,180)
+ poly('#87999b',244,180,262,133,285,119,315,120,344,112,376,92,390,109,363,132,327,148,328,180)
+ poly(W,255,178,265,134,283,121,310,123,340,115,354,133,322,145,319,180)
+ poly(D,281,125,259,153,230,161,241,166,229,174,265,165,297,131)
+ poly('#9c5c53',282,129,261,156,240,161,247,165,239,169,263,162,291,131)
+ poly(D,328,117,374,87,393,109,345,137)
+ poly(F,335,118,375,93,387,108,346,132)
+ line(345,130,385,107,S,3)
+ head(260,54,3,0,1)
+ glove(363,45,3)
+ glove(269,125,2,true)
+ for(let [x,y] of [[336,79],[348,69],[348,85],[341,96]])line(x,y,x+17,y-6,N,2)
+ badge(309,12,'QUICK SYNC?',W);badge(381,32,'4:55 PM URGENT',N,W)
+ dot(435,110,6,W);dot(253,104,4,R);dot(295,38,5,W)
+ rect(0,0,507,2,'#e8e2d2')
+}
+// A second composition at a smaller native resolution keeps faces, text
+// and gloves on the pixel grid without downsampling the large drawing.
+function compactHero(){
+ rect(0,0,190,138,'#e8e2d2')
+ blinds(30,-4,83,80);blinds(114,-4,82,80)
+ box(20,74,180,70,'#697e79',N,2);rect(21,77,173,3,T)
+ poly('#e8e2d2',0,0,47,0,2,138,0,138)
+ for(let i=0;i<15;i++)line(104,70,3,(i*19)%138,i%2?'#b3ac92':'#e4decb',i%3+1)
+ box(144,101,48,37,K,D,2);poly(W,150,102,182,102,166,119)
+ rect(164,105,4,16,B);head(141,66,2,1)
+ box(137,119,56,23,'#899eab',N,2);box(142,123,45,12,Y);center('MANAGER',164,126)
+ at(115,61,()=>poly(N,-18,-8,-27,-34,-6,-20,7,-32,11,-16,39,-28,24,-4,50,7,23,12,30,33,6,21,-6,38,-12,18,-46,29,-24,4,-42,-14))
+ at(115,61,()=>poly(Y,-15,-7,-23,-29,-6,-17,6,-28,10,-13,34,-23,21,-3,43,7,20,11,26,29,6,18,-5,33,-10,15,-40,25,-21,3,-36,-11))
+ starburst(114,62,0.52,W)
+ poly(D,2,138,19,98,61,82,95,64,110,82,72,109,76,138)
+ poly('#87999b',6,138,21,100,58,86,90,70,103,81,68,108,71,138)
+ poly(W,14,138,25,100,57,89,72,85,79,97,61,107,65,138)
+ poly(D,65,84,95,63,110,81,78,101)
+ poly(F,69,85,96,67,105,80,79,97)
+ poly(D,30,91,44,94,27,118,1,129,10,117)
+ poly(R,32,93,40,95,25,116,7,124)
+ head(19,49,2,0,1)
+ glove(86,36,2);glove(34,98,1,true)
+ badge(22,7,'QUICK SYNC?',W);badge(59,21,'4:55 PM URGENT',N,W)
+ dot(10,65,4,W);dot(136,80,3,W)
+}
+function smallScene(i){
+ let bg=['#909895','#9ca59a','#a9a18c'][i],wall=['#6f7775','#5b7268','#817d6e'][i]
+ rect(0,0,220,67,bg)
+ blinds(5,-6,82,45);blinds(145,-6,71,43)
+ box(0,32,220,38,wall,K);rect(1,34,218,3,'#f6e1bc')
+ rect(0,58,220,10,'#bb7851');rect(0,59,220,3,'#f6bd78')
+ function person(x,k,e){
+ box(x-3,41,54,25,[W,'#81918a','#667c6f'][i],D,2);rect(x+21,46,5,14,B);head(x,3,2,k,e)
+ }
+ function monitor(x){box(x,34,52,31,K,D,2);rect(x+3,37,46,3,L);rect(x+22,46,8,6,'#92a6ae');rect(x+19,64,14,3,D)}
+ function mail(x,y){
+ box(x,y,23,15,W,N,2);line(x+2,y+2,x+11,y+9,B);line(x+11,y+9,x+20,y+2,B)
+ }
+ if(i===0){
+ person(90,0,0);monitor(42)
+ for(let j=0;j<10;j++){let x=144+j%3*2;box(x,57-j*5,44,6,j%3?C:'#ffda79');rect(x+8,59-j*5,18,1,P)}
+ mail(13,13);mail(53,6);mail(187,30);mug(21,45,1.5)
+ rect(129,22,3,8,'#4aa3e5');rect(128,26,5,4,T)
+ }else if(i===1){
+ for(let j of [-1,1]){line(109+j*20,48,109+j*38,15,D,10);line(111+j*20,49,111+j*38,16,W,6);box(109+j*38,8,10,12,F,N,2)}
+ person(90,3,2);monitor(14);plant(195,49)
+ box(22,6,39,20,W,N,2);box(28,11,10,10,'#749383');rect(42,14,13,3,K)
+ }else{
+ person(87,2,2);plant(27,43,2);plant(163,52,1);plant(202,41,2)
+ box(69,50,79,13,W,N,2);mug(51,42,2);dot(153,12,4,W);dot(75,22,3,Y)
+ }
+}
+const weekly = {
+ title: 'Calendar Boxer',
+ ranks: [['PaperJam',2480],['PretzelDay',2310],['BeetFarmer',2150],['TobyHR',1980],['TempRyan',1720],['DeskLamp',1610],['Stapler404',1430],['CopyRoom',1280]],
+}
+const archive = [
+ {id:'blame', title:'Scope Creep', subtitle:'Per My Last Email', ranks:[['ReplyAll',1960],['PaperJam',1810],['FaxMachine',1705],['DeskLamp',1540],['NoraOps',1360]]},
+ {id:'stretch', title:'Slack Green Dot', subtitle:'Stealth Stretch', ranks:[['QuietQuit',1150],['TobyHR',1120],['NoraOps',1040],['CopyRoom',980],['DeskLamp',920]]},
+ {id:'calm', title:'Inbox Zero Zen', subtitle:'Touch Grass', ranks:[['BeetFarmer',576],['TempRyan',560],['DeskLamp',544],['ReplyAll',510],['FaxMachine',490]]},
+]
+const ordinal = ['1st', '2nd', '3rd']
+const formatScore = score => score.toLocaleString('en-US')
+const currentBoard = () => showBoard(weekly, false)
+const cursor=surface(24,30)
+c=cursor
+sprite(0,0,'k........./kk......../kwk......./kwwk....../kwwwk...../kwwwwk..../kwwwwwk.../kwwwwwwk../kwwwwwwwk./kwwwwkkkkk/kwkkwk..../kk.kwwk.../k...kwk.../....kwwk../.....kk...',{k:D,w:W},2)
+ui.style.setProperty('--pointer','url('+cursor.canvas.toDataURL()+') 0 0, pointer')
+const translate='日程拳击手：对战16:55会议邀请'
+function showBoard(board, frozen){
+ dialog.innerHTML = `
+  <header><div class="dialog-kicker">${frozen?'Archived standings':'Weekly leaderboard'}</div>
+   <h2 id="boardTitle">${board.title}</h2>
+   <p>Demo standings</p>
+  </header>
+  <ol>${board.ranks.map(([name,score])=>`<li><span>${name}</span><strong>${formatScore(score)}</strong></li>`).join('')}</ol>
+  <form method="dialog"><button autofocus>Close board</button></form>`
+ dialog.showModal()
+}
+
+ui.innerHTML = `
+ <canvas class="office-background" width="768" height="432" aria-hidden="true"></canvas>
+ <header class="gp-top">
+  <div class="gp-wrap toolbar">
+   <div class="wordmark"><span data-art="mug"></span>Genki<span>Play</span></div>
+   <div class="cycle"><i></i><span>Weekly Cycle</span></div>
+   <div class="toolbar-actions">
+    <button data-zone="camera" aria-label="Camera local only"><span data-art="camera"></span><span id="gpCamera"></span></button>
+    <button data-zone="sound" aria-label="Toggle sound"><span data-art="speaker"></span><span id="gpSound"></span></button>
+    <span class="streak"><b>4-Day</b><span class="streak-full"> Streak</span><span class="streak-short" aria-hidden="true"> Run</span></span>
+   </div>
+  </div>
+ </header>
+ <div class="spotlight gp-wrap">
+  <div class="lobby-grid">
+   <section class="gp-hero" aria-labelledby="weeklyTitle">
+    <div class="gp-copy">
+     <div class="weekly-tag"><i></i>Weekly Trending</div>
+     <h1 id="weeklyTitle"><button data-zone="title" aria-describedby="translation"><span>Calendar</span><span>Boxer<span class="title-colon">:</span></span><small>Fight the 4:55 PM Invite</small></button></h1>
+     <div class="play-controls">
+      <button class="gp-play" data-zone="punch"><i></i>Play Now <small>(35s)</small></button>
+      <span class="input-note">Keyboard or webcam</span>
+     </div>
+    </div>
+    <div class="hero-scene"><span data-art="boxer"></span><span data-art="compact"></span></div>
+    <div class="hero-footer"><span data-art="lock"></span>All sessions end with a 90-second seated stretch cooldown<button class="motion-toggle" hidden></button></div>
+   </section>
+   <section class="gp-rank" aria-labelledby="rankingTitle">
+    <header class="rank-header">
+     <h2 id="rankingTitle"><span data-art="trophy"></span>Weekly Leaderboard</h2>
+     <div class="countdown"><span>Cycle resets in</span><time id="cycleCountdown"></time></div>
+    </header>
+    <ol>${weekly.ranks.slice(0,5).map(([name,score],i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><span data-art="face${i}"></span><span>${name}</span><strong>${formatScore(score)}</strong></li>`).join('')}</ol>
+    <div class="your-rank"><span>Your rank</span><strong>Unranked</strong></div>
+    <button data-zone="ranks">Full Board <i></i></button>
+   </section>
+  </div>
+  <a class="archive-jump" href="#weeklyArchive"><span>Explore the archive</span><i></i></a>
+ </div>
+ <section class="gp-archive" id="weeklyArchive" aria-labelledby="archiveTitle">
+  <div class="gp-wrap">
+   <header class="archive-header"><h2 id="archiveTitle">Weekly Archive</h2><span>Past cycles · Final standings</span></header>
+   <div class="archive-rows">${archive.map((game,i)=>`<article class="archive-row" aria-labelledby="archive-${game.id}">
+    <div class="archive-cover" data-art="game${i}"></div>
+    <div class="archive-name"><span class="archive-tag" title="Leaderboard locked">Locked / Archive</span><h3 id="archive-${game.id}">${game.title}</h3><p>${game.subtitle}</p><button class="practice" data-practice="${game.id}" aria-label="Practice ${game.title}">Practice</button></div>
+    <ol class="archive-top" aria-label="Top three">
+     ${game.ranks.slice(0,3).map(([name,score],pos)=>`<li><span>${ordinal[pos]}</span><b>${name}</b><strong>${formatScore(score)}</strong></li>`).join('')}
+    </ol>
+    <button class="full-board" data-zone="${game.id}" aria-label="Full board for ${game.title}">Full Board <i></i></button>
+   </article>`).join('')}</div>
+  </div>
+ </section>
+ <footer class="gp-bottom"><div class="gp-wrap"><span><span data-art="lock"></span>100% local browser camera detection</span><span>Stretch gently while seated. Stop if you feel pain.</span></div></footer>
+ <div id="translation" lang="zh-CN" role="tooltip" hidden></div>
+ <dialog id="boardDialog" aria-labelledby="boardTitle"></dialog>`
+lobby.append(ui)
+const tip=$('translation'),dialog=$('boardDialog')
+const zone=id=>ui.querySelector('[data-zone="'+id+'"]')
+function art(name,w,h,paint){
+ c=surface(w,h)
+ paint()
+ c.canvas.setAttribute('aria-hidden','true')
+ for (const node of ui.querySelectorAll('[data-art="'+name+'"]')){
+  const copy=surface(w,h)
+  copy.drawImage(c.canvas,0,0)
+  copy.canvas.setAttribute('aria-hidden','true')
+  node.append(copy.canvas)
+ }
+}
+c=ui.querySelector('.office-background').getContext('2d')
+room()
+art('mug',20,24,()=>mug(0,0,2))
+art('trophy',11,12,()=>trophy(0,0))
+art('camera',21,12,()=>{box(0,0,15,12,G,D);poly(G,15,3,21,0,21,12,15,9)})
+art('speaker',16,14,()=>sprite(0,0,'...w..w./..ww...w/wwww...w/wwww...w/wwww...w/..ww...w/...w..w.',{w:C},2))
+art('lock',12,14,()=>sprite(0,0,'..ww../.w..w./.w..w./wwwwww/wwkwww/wwkwww/wwwwww',{w:G,k:N},2))
+weekly.ranks.slice(0,5).forEach((_,i)=>art('face'+i,24,23,()=>head(0,0,1,i%4)))
+archive.forEach((_,i)=>art('game'+i,220,67,()=>smallScene(i)))
+art('compact',190,138,compactHero)
+art('boxer',270,180,()=>at(-238,0,hero))
+// A five-second reel at 20 ticks/s. Both native sizes use the same poses.
+// Each row holds the first tick, shoulder shift, glove position and sprite scale.
+const poses = [
+ [0,0,0,103,82,2], [10,0,2,103,85,2], [21,0,0,103,82,2],
+ [30,-3,1,97,79,2], [36,-8,4,89,82,2], [41,-12,8,81,88,2],
+ [45,0,2,107,56,3], [46,7,-2,128,23,3], [47,12,-5,140,-10,4],
+ [53,10,-3,142,4,4], [56,7,0,136,29,3], [60,4,2,118,57,3],
+ [63,0,4,101,88,2], [69,0,0,103,82,2], [79,0,2,103,85,2],
+ [90,0,0,103,82,2]
+]
+function drawReel(t,small,pan){
+ const w=small?190:270,h=small?138:180,k=small?2:3
+ const [,dx,dy,gx,gy,size]=poses.findLast(row=>row[0]<=t)
+ const hit=t>=47&&t<56, swing=t>=45&&t<60
+ const shock=t>=48&&t<74, lift=t>=66&&t<79
+ const scale=n=>Math.round(n*k/3)
+ const x=scale(22+dx)+pan,y=h-scale(126-dy)
+ const fx=scale(gx)+pan,fy=gy<0?scale(gy):Math.round(gy*h/180)
+ const gs=small?size-1:size
+ const tx=small?122:180,ty=small?34:42
+ // Recessed office, with a stepped diagonal paper edge.
+ rect(0,0,w,h,'#b6c1b8')
+ c.save();c.beginPath();c.rect(0,0,w,h);c.clip()
+ const split=Math.round(w*.56)-Math.sign(pan)
+ blinds(18,-5,split-19,Math.round(h/2)+6)
+ blinds(split,-5,w-split+4,Math.round(h/2)+6)
+ box(12,h/2-3,w,h,'#697e79',N,2)
+ rect(13,h/2,w,4,T)
+ for(let j=0;j<h;j+=2){
+  const edge=Math.round((h-j)*.31)
+  rect(0,j,edge,2,C)
+  for(let i=0;i<12;i+=2)if((i+j)%4===0)rect(edge+i,j,2,2,C)
+ }
+ c.restore()
+ // The desk stays planted when the manager recoils.
+ const mx=w-54+Math.sign(pan),my=h-86
+ box(mx+2,my+40,52,46,K,D,2)
+ poly(W,mx+9,my+43,mx+43,my+43,mx+26,my+70)
+ rect(mx+24,my+44,5,24,B)
+ const hx=mx+(shock?5:0),hy=my+(shock?5:0)
+ head(hx,hy,2,1,shock?3:0)
+ if(shock)box(hx+24,hy+34,10,6,D)
+ if(lift){
+  line(mx+6,my+60,mx+17,my+33,D,10)
+  line(mx+8,my+59,mx+19,my+33,W,6)
+  box(mx+16,my+26,10,13,F,D,2)
+ }
+ box(mx-6,my+62,60,24,'#899eab',N,2)
+ box(mx+1,my+68,45,12,Y);center('MANAGER',mx+23,my+71)
+ if(swing){
+  for(let i=0;i<12;i++){
+   const end=(i*37)%h
+   line(tx,ty+24,i%3?6:-22,end,i%2?'#b3ac92':'#e4decb',i%2+1)
+  }
+ }
+ if(hit){
+  // Snap the burst vertices before filling to keep its edges pixel sharp.
+  const rays=[-79,6,-44,-9,-69,-39,-27,-26,-12,-51,8,-28,45,-48,38,-20,80,-28,52,0,78,23,36,20,50,55,12,35,0,68,-16,31,-62,52,-40,18]
+  for(const [r,color] of [[1,D],[.93,Y],[.78,W]]){
+   const extent=r*(small?.74:1)*(t<53?1:.83)
+   poly(color,...rays.map((n,i)=>Math.round(n*extent)+(i%2?ty:tx)))
+  }
+ }
+ // The shirt follows the shoulder while the wrist tracks the glove cuff.
+ const sx=x+18*k,sy=y+24*k,wx=fx+7*gs,wy=fy+18*gs
+ const elbowX=swing?Math.round((sx+wx)/2):sx+4*k
+ const elbowY=swing?Math.round((sy+wy)/2):Math.min(h-5*k,sy+10*k)
+ for(const [inset,color] of [[0,D],[2,F]]){
+  const radius=4*k-inset
+  line(sx-radius,sy-radius,elbowX-radius,elbowY-radius,color,2*radius)
+  line(elbowX-radius,elbowY-radius,wx-radius,wy-radius,color,2*radius)
+ }
+ for(const [i,color] of [[0,D],[3,'#87999b'],[7,W]]){
+  poly(color,x-18+i,h,x+2+i,sy+6,x+9*k,sy-6+i,sx+3*k-i,sy-6+i,
+   sx+6*k-i,sy+3*k,sx+4*k-i,sy+7*k,sx+5*k-i,h)
+ }
+ const tail=x-(swing?31:12),tip=sy+(swing?14:scale(39))
+ poly(D,x+8*k,sy-2,x+13*k,sy,tail+10,tip+5,tail-6,tip,tail+5,tip-7)
+ poly(R,x+9*k,sy+1,x+11*k,sy+1,tail+10,tip+2,tail,tip,tail+6,tip-4)
+ head(x,y,k,0,t>=36&&t<62?1:t===17||t===18||t===71?2:0)
+ glove(x+4*k,sy+1,k-1,true)
+ glove(fx,fy,gs)
+ if(t>=17&&t<47)badge(small?9:50,t<20?1:6,'QUICK SYNC?',W)
+ if(t>=28&&t<47)badge(w-128,t<31?21:28,'4:55 PM URGENT',N,W)
+ if(hit){
+  dot(tx-15*k,ty-9,5,W);dot(w-17,ty-17,5,R)
+  for(let i=0;i<3;i++)line(fx-27,fy+27+i*8,fx-5,fy+17+i*8,N,2)
+ }
+ if(t>=47&&t<86){
+  const age=t-47
+  for(let i=0;i<15;i++){
+   const a=i*2.4,d=scale(56+Math.min(age,18)*3)
+   const px=tx+Math.round(Math.cos(a)*d)
+   const py=ty+Math.round(Math.sin(a)*d*.8+age*age*.14)
+   if(px>w-12||py>h-9||py< -11)continue
+   box(px,py,(age+i)%6<3?10:5,6,i%4?W:R,D)
+  }
+ }
+}
+function animateCover(){
+ const scene=ui.querySelector('.hero-scene')
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const frames=[...scene.querySelectorAll('canvas')].map(base=>{
+  const ctx=surface(base.width+24,base.height+14)
+  ctx.canvas.className='reel'
+  ctx.canvas.setAttribute('aria-hidden','true')
+  base.after(ctx.canvas)
+  return {base,ctx}
+ })
+ const toggle=scene.closest('.gp-hero').querySelector('.motion-toggle')
+ let paused=reduce.matches
+ let timer,visible=false,tick=0,pan=0,target=0
+ function draw(){
+  const current=frames.find(item=>item.base.offsetWidth)
+  if(!current)return
+  const {ctx,base}=current
+  const previous=c
+  try{
+   c=ctx
+   c.clearRect(0,0,c.canvas.width,c.canvas.height)
+   pan+=Math.sign(target-pan)
+   at(24,14,()=>drawReel(tick,base.width===190,pan))
+   base.parentElement.classList.add('playing')
+   tick=(tick+1)%100
+  }catch(error){
+   stop()
+   console.error(error)
+  }finally{c=previous}
+ }
+ function stop(){
+  clearInterval(timer)
+  timer=null
+  for(const {base} of frames)base.parentElement.classList.remove('playing')
+ }
+ function refresh(){
+  toggle.title=paused?'Play preview':'Pause preview'
+  toggle.setAttribute('aria-label',toggle.title)
+  toggle.classList.toggle('paused',paused)
+  if(!visible||document.hidden||paused||dialog.open)return stop()
+  if(!timer){timer=setInterval(draw,50);draw()}
+ }
+ const hero=scene.closest('.gp-hero')
+ hero.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!timer)return
+  const bounds=hero.getBoundingClientRect()
+  target=Math.round(4*(e.clientX-bounds.left)/bounds.width-2)
+ })
+ hero.addEventListener('pointerleave',()=>target=0)
+ new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;refresh()}).observe(scene)
+ new MutationObserver(refresh).observe(dialog,{attributes:true,attributeFilter:['open']})
+ document.addEventListener('visibilitychange',refresh)
+ reduce.addEventListener('change',()=>{paused=reduce.matches;refresh()})
+ toggle.onclick=()=>{paused=!paused;refresh()}
+ refresh()
+ toggle.hidden=false
+}
+animateCover()
+
+
+function sync(){
+ const state=$('cameraDot').classList
+ $('gpCamera').textContent=state.contains('on')?'Camera: Local On':state.contains('err')?'Retry Camera':'Camera: Local Only'
+ zone('camera').setAttribute('aria-pressed',state.contains('on'))
+ $('gpSound').textContent=window.sfx.muted?'Sound Off':'Sound On'
+ zone('sound').setAttribute('aria-pressed',!window.sfx.muted)
+}
+const titleButton=zone('title')
+tip.textContent=translate
+function hide(){tip.hidden=true}
+function hint(x,y){
+ tip.hidden=false
+ const gap=15,edge=9,w=tip.offsetWidth,h=tip.offsetHeight
+ const right=document.documentElement.clientWidth-edge, bottom=innerHeight-edge
+ // Flip at either edge, then clamp if neither direction fits.
+ const r=titleButton.getBoundingClientRect()
+ let left=x+gap+w<=right?x+gap:x-gap-w
+ let top=y+gap+h<=bottom?y+gap:y-gap-h
+ if(left<r.right && left+w>r.left && top<r.bottom && top+h>r.top){
+  if(r.right+gap+w<=right)left=r.right+gap
+  else if(r.top-gap-h>=edge)top=r.top-gap-h
+  else if(r.bottom+gap+h<=bottom)top=r.bottom+gap
+ }
+ tip.style.left=Math.round(Math.max(edge,Math.min(left,right-w)))+'px'
+ tip.style.top=Math.round(Math.max(edge,Math.min(top,bottom-h)))+'px'
+}
+function hintAtTitle(){
+ const r=titleButton.getBoundingClientRect()
+ hint(r.right,r.top)
+}
+titleButton.onpointermove=e=>{if(e.pointerType!=='touch')hint(e.clientX,e.clientY)}
+titleButton.onfocus=hintAtTitle
+titleButton.onpointerleave=titleButton.onblur=hide
+titleButton.onkeydown=e=>{if(e.key==='Escape')hide()}
+lobby.addEventListener('scroll',hide,{passive:true})
+window.addEventListener('resize',hide)
+zone('ranks').onclick=currentBoard
+for (const game of archive) {
+ zone(game.id).onclick = () => showBoard(game, true)
+ const practice = ui.querySelector(`[data-practice="${game.id}"]`)
+ practice.onclick = () => startGame(game.id)
+}
+zone('sound').onclick=()=>{$('btnMute').click();sync()}
+zone('camera').onclick=()=>$('btnCameraStatus').click()
+function startGame(id){
+ hide()
+ document.querySelector(`[data-start-game="${id}"]`).click()
+}
+zone('punch').onclick = () => startGame('punch')
+function updateCountdown(){
+ const now = new Date()
+ const reset = new Date(now)
+ reset.setHours(0,0,0,0)
+ reset.setDate(now.getDate() + ((8 - now.getDay()) % 7 || 7))
+ const minutes = Math.floor((reset - now) / 60000)
+ const days = Math.floor(minutes / 1440)
+ const hours = Math.floor(minutes / 60) % 24
+ const countdown = $('cycleCountdown')
+ countdown.textContent = `${days}d ${String(hours).padStart(2,'0')}h ${String(minutes%60).padStart(2,'0')}m`
+ countdown.dateTime = reset.toISOString()
+}
+updateCountdown()
+setInterval(updateCountdown, 10000)
+titleButton.onclick=e=>{
+ if(e.pointerType==='touch')hintAtTitle()
+ else zone('punch').click()
+}
+new MutationObserver(sync).observe($('cameraDot'),{attributes:true})
+window.OfficeLobby={init(){lobby.classList.add('arcade')},start:sync,stop(){hide();dialog.close()},setHovered(){}}
+})()
+
+</script>
+  <script>
+// Genkiplay工位小游戏 · Genki 像素办公室 (Retro Pixel Art Edition)
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const PA = window.PixelArt;
+  const PAL = PA.PAL;
+
+  // ----- Data & Config -----
+  const BOSS_MASKS = [
+    { id: "cake", emoji: "🤡", label: "画饼总监" },
+    { id: "client", emoji: "🤑", label: "已读不回甲方" },
+    { id: "ddl", emoji: "💀", label: "周五17:59" },
+    { id: "pm", emoji: "🦜", label: "对齐颗粒度" },
+  ];
+
+  const OPPONENTS = [
+    { name: "画饼总监·Kevin", tag: "在线发消息", emoji: "🤡" },
+    { name: "甲方阿强", tag: "再改最后一版", emoji: "🤑" },
+    { name: "周五17:59", tag: "简单开个会", emoji: "💀" },
+    { name: "工位对门·阿珍", tag: "咖啡续命中", emoji: "😵‍💫" },
+    { name: "PPT战神·Leo", tag: "抓手赋能闭环", emoji: "🦜" },
+  ];
+
+  const BLAME_WORDS = [
+    "在吗？",
+    "再改一版",
+    "对齐颗粒度",
+    "下班前发我",
+    "加个小需求",
+    "顺手帮个忙",
+    "这个很急",
+    "周五聊聊",
+    "发散一下",
+    "再优化点",
+  ];
+
+  const CALM_QUOTES = [
+    "“年轻人不要太计较工资，要看成长空间。”",
+    "“我们不讲加班，讲的是自驱力和主人翁意识。”",
+    "“周末方便的时候顺手看一眼，不急哈。”",
+    "“这个版本感觉不对，还是用第一版再微调吧。”",
+    "“预算没有，但我们可以给你一个展示的机会。”",
+    "“我不管过程，明天上午 9 点前我要看到闭环。”",
+  ];
+
+  const GAMES = {
+    punch: {
+      id: "punch",
+      title: "暴揍老板 PK",
+      workerTitle: "带薪出拳大师",
+      duration: 35,
+      keyHint: "挥动双手出拳，或按 A / D",
+      oppMeterLabel: "对手血量",
+      playerMeterLabel: "连击气势",
+      reveal: {
+        title: "你刚才其实完成了一组「无接触轻空击」",
+        desc: "左右交替出拳带动了肩袖、上背与胸椎转动，促进上半身血液循环，比刷短视频提神多了。",
+        category: "第 5 类 · 提神与情绪宣泄",
+      },
+      genkiMoves: [
+        { pose: "stretch", name: "坐姿胸背打开", tip: "双手放脑后或椅背，呼气轻轻打开胸口，感受肩前放松。", sec: 30 },
+        { pose: "idle", name: "慢速耸肩卸力", tip: "吸气时双肩轻提向耳朵，呼气一口气彻底沉下来，重复 5 次。", sec: 30 },
+        { pose: "deflect", name: "坐姿左右轻转", tip: "一手扶椅子扶手，另一手轻搭膝盖，吐气轻柔转向上身后方。", sec: 30 },
+      ],
+    },
+    blame: {
+      id: "blame",
+      title: "甩锅大作战",
+      workerTitle: "甩锅守门员",
+      duration: 35,
+      keyHint: "偏头 / 挥手顶锅，或按 ← ↑ →",
+      oppMeterLabel: "对手接锅压力",
+      playerMeterLabel: "甩锅手感",
+      reveal: {
+        title: "你刚才其实完成了「颈侧松解 + 胸椎左右转动」",
+        desc: "左右闪躲和顶飞飞锅的动作，顺手帮你松开了盯屏幕盯到僵硬的斜方肌和上背。",
+        category: "第 2 类 · 拉伸与松解",
+      },
+      genkiMoves: [
+        { pose: "calm", name: "颈侧轻柔倾斜", tip: "右耳轻轻靠近右肩，左肩往下沉，不强拉，呼吸 3 次后换边。", sec: 30 },
+        { pose: "deflect", name: "双腕画圈放松", tip: "握空拳或张开五指，手腕慢慢顺时针、逆时针各转 8 圈。", sec: 30 },
+        { pose: "calm", name: "眼眶远眺松弛", tip: "视线离开屏幕看远处 5 秒，再闭眼轻按眉骨与太阳穴。", sec: 30 },
+      ],
+    },
+    stretch: {
+      id: "stretch",
+      title: "偷摸伸懒腰",
+      workerTitle: "潜伏伸展特工",
+      duration: 35,
+      keyHint: "绿灯举手 / 按住空格；红灯立刻定格！",
+      oppMeterLabel: "老板怀疑值",
+      playerMeterLabel: "摸鱼爽度条",
+      reveal: {
+        title: "你刚才其实完成了「坐姿胸背开合 + 斜方肌松解」",
+        desc: "绿灯举高伸懒腰、红灯沉肩定格的节奏，正好帮久坐发紧的肩背做了一次间歇性激活。",
+        category: "第 6 类 · 日常微动与趣玩",
+      },
+      genkiMoves: [
+        { pose: "stretch", name: "双手托天轻伸", tip: "坐姿十指交扣慢慢向上推，下巴微收，保持自然呼吸。", sec: 30 },
+        { pose: "cheer", name: "坐姿肩胛后收", tip: "手肘微屈贴近身体，轻轻把两侧肩胛骨往脊柱方向靠拢。", sec: 30 },
+        { pose: "idle", name: "椅子轻猫牛式", tip: "双手扶膝盖，吸气微挺胸抬头，呼气轻轻含胸低头。", sec: 30 },
+      ],
+    },
+    calm: {
+      id: "calm",
+      title: "对线降压",
+      workerTitle: "职场稳心禅师",
+      duration: 36,
+      keyHint: "保持头部稳定放松；呼气时可按住空格",
+      oppMeterLabel: "对手破防度",
+      playerMeterLabel: "我的冷静值",
+      reveal: {
+        title: "你刚才其实完成了「盒式呼吸 + 面部下颌放松」",
+        desc: "在离谱语录轰炸下保持慢吸慢呼和表情松弛，正好把紧绷的交感神经拉回了稳态。",
+        category: "第 1 类 · 呼吸与静心",
+      },
+      genkiMoves: [
+        { pose: "calm", name: "4-2-4 慢呼吸", tip: "鼻子轻吸 4 秒，停留 2 秒，嘴唇微张慢慢呼出 4 秒。", sec: 30 },
+        { pose: "calm", name: "下颌与眉头松解", tip: "舌尖轻抵上颚，上下牙微微分开，让紧咬的腮帮子彻底松掉。", sec: 30 },
+        { pose: "idle", name: "闭眼身体扫描", tip: "从头顶到双肩再到双手，跟着呼气默念“先放下”。", sec: 30 },
+      ],
+    },
+  };
+
+  // ----- State -----
+  const state = {
+    view: "viewLobby",
+    gameId: null,
+    opponent: OPPONENTS[0],
+    customFaceUrl: null,
+    customFaceImg: null,
+    selectedMask: BOSS_MASKS[0],
+    bossHead: {
+      x: 320,
+      y: 185,
+      size: 148,
+      hitTimer: 0,
+      hitDir: 1,
+      dizzyTimer: 0,
+      punchAnimLeft: 0,
+      punchAnimRight: 0,
+    },
+    running: false,
+    timeLeft: 35,
+    elapsed: 0,
+    score: 0,
+    combo: 0,
+    lastHitTime: 0,
+    hits: 0,
+    deflects: 0,
+    misses: 0,
+    stretchSeconds: 0,
+    caughtCount: 0,
+    calmStreak: 0,
+    oppHp: 100,
+    oppRage: 0,
+    playerMeter: 0,
+    spaceHeld: false,
+    particles: [],
+    floatingTexts: [],
+    zoneGlow: { left: 0, right: 0, top: 0 },
+    cooldowns: { left: 0, right: 0, blame: 0, taunt: 0, spawn: 0, caught: 0, calmTick: 0 },
+    pots: [],
+    light: "green",
+    lightTimer: 0,
+    bossPatrolX: 320,
+    bossPatrolDir: 1,
+    breathPhase: "in",
+    breathClock: 0,
+    quoteIdx: 0,
+    quoteTimer: 0,
+    genkiStep: 0,
+    genkiSecLeft: 30,
+    genkiPaused: false,
+    genkiTimerId: null,
+    genkiAnimId: null,
+    celebrateAnimId: null,
+    rafId: null,
+    lastFrameTs: 0,
+    matchTimerId: null,
+    shareText: "",
+  };
+
+  const camera = new window.CameraMotionEngine($("webcamVideo"), $("motionCanvas"));
+  const stageCanvas = $("stageCanvas");
+  const ctx = stageCanvas.getContext("2d");
+
+  // Low-res offscreen pixel canvas helper for crisp pixel-art arenas
+  const PX_W = 320;
+  const PX_H = 240;
+
+  // ----- Transition & Views -----
+  function wipeTo(fn) {
+    const wipe = $("pixelWipe");
+    wipe.classList.add("active");
+    setTimeout(() => {
+      fn();
+      setTimeout(() => wipe.classList.remove("active"), 140);
+    }, 220);
+  }
+
+  function showView(viewId) {
+    document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
+    $(viewId).classList.add("active");
+    state.view = viewId;
+
+    if (viewId === "viewLobby") {
+      window.OfficeLobby.start();
+    } else {
+      window.OfficeLobby.stop();
+    }
+    if (viewId !== "viewResult") {
+      cancelAnimationFrame(state.celebrateAnimId);
+    }
+    if (viewId !== "viewGenki") {
+      cancelAnimationFrame(state.genkiAnimId);
+    }
+  }
+
+  function showToast(msg, ms = 2400) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(showToast._tid);
+    showToast._tid = setTimeout(() => t.classList.add("hidden"), ms);
+  }
+
+  function updateCameraBadge() {
+    const dot = $("cameraDot");
+    const txt = $("cameraStatusText");
+    if (camera.active) {
+      dot.className = "cam-dot on";
+      txt.textContent = "摄像头已开";
+    } else if (camera.error) {
+      dot.className = "cam-dot err";
+      txt.textContent = "重试摄像头";
+    } else {
+      dot.className = "cam-dot";
+      txt.textContent = "开启摄像头";
+    }
+  }
+
+  function addFeed(msg) {
+    const feed = $("liveFeed");
+    const div = document.createElement("div");
+    div.className = "feed-item";
+    div.textContent = msg;
+    feed.prepend(div);
+    while (feed.children.length > 3) feed.lastChild.remove();
+  }
+
+  function setBanner(text, tone = "") {
+    const b = $("stageBanner");
+    b.textContent = text;
+    b.className = "stage-banner" + (tone ? " " + tone : "");
+  }
+
+  function spawnFloat(text, x, y, color = PAL.sun, size = 24) {
+    state.floatingTexts.push({ text, x, y, vy: -1.5, life: 1.0, color, size });
+  }
+
+  function spawnSparks(x, y, color = PAL.sun, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2.2 + Math.random() * 5.2;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        s: Math.random() > 0.5 ? 6 : 8, // chunky square pixel particles
+        color,
+        life: 1.0,
+      });
+    }
+  }
+
+  function shakeOpponent() {
+    const wrap = $("oppFaceWrap");
+    const flash = $("oppHitFlash");
+    wrap.classList.remove("shake");
+    void wrap.offsetWidth;
+    wrap.classList.add("shake");
+    flash.classList.remove("hidden");
+    setTimeout(() => flash.classList.add("hidden"), 130);
+  }
+
+  function renderOpponentFace() {
+    const emojiEl = $("oppFaceEmoji");
+    const imgEl = $("oppFaceImg");
+    if (state.gameId === "punch" && state.customFaceUrl) {
+      imgEl.src = state.customFaceUrl;
+      imgEl.classList.remove("hidden");
+      emojiEl.classList.add("hidden");
+    } else {
+      imgEl.classList.add("hidden");
+      emojiEl.classList.remove("hidden");
+      emojiEl.textContent = state.gameId === "punch" ? state.selectedMask.emoji : state.opponent.emoji;
+    }
+    $("oppName").textContent = state.gameId === "punch"
+      ? (state.customFaceUrl ? "戴自定义老板脸的对手" : `${state.opponent.name} · 戴面具`)
+      : state.opponent.name;
+  }
+
+  // ----- Helper: Draw retro CRT monitor PiP showing clean user webcam -----
+  function drawPixelWebcamPiP(x, y, pw, ph, m, label = "我（体感）") {
+    ctx.save();
+    // Outer chunky wooden/dark frame
+    PA.box(ctx, x - 4, y - 4, pw + 8, ph + 8, PAL.creamDark, PAL.ink);
+    ctx.beginPath();
+    ctx.rect(x, y, pw, ph);
+    ctx.closePath();
+    ctx.save();
+    ctx.clip();
+    if (camera.active && camera.video.readyState >= 2) {
+      ctx.save();
+      ctx.translate(x + pw, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(camera.video, 0, 0, pw, ph);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = PAL.ink;
+      ctx.fillRect(x, y, pw, ph);
+      ctx.fillStyle = PAL.cream;
+      ctx.font = "700 12px -apple-system, PingFang SC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("键鼠体验模式", x + pw / 2, y + ph / 2 + 4);
+    }
+    // Live L/R motion bars inside PiP for punch/blame
+    if (state.gameId === "punch" || state.gameId === "blame") {
+      ctx.fillStyle = `rgba(239,113,94,${Math.min(0.6, m.left * 0.6)})`;
+      ctx.fillRect(x, y, pw * 0.28, ph);
+      ctx.fillStyle = `rgba(255,212,90,${Math.min(0.6, m.right * 0.6)})`;
+      ctx.fillRect(x + pw * 0.72, y, pw * 0.28, ph);
+    }
+    ctx.restore();
+
+    // Inner pixel border
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, pw, ph);
+
+    // Label tag
+    PA.box(ctx, x + 6, y + 6, 68, 18, PAL.ink, PAL.ink);
+    ctx.fillStyle = PAL.sun;
+    ctx.font = "800 10px -apple-system, PingFang SC, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(label, x + 40, y + 18);
+    ctx.restore();
+  }
+
+  // ----- Matchmaking -----
+  function openMatchmaking(gameId) {
+    window.sfx.unlock();
+    state.gameId = gameId;
+    const cfg = GAMES[gameId];
+    wipeTo(() => {
+      showView("viewMatch");
+      $("matchSpinner").className = "px-spinner";
+      $("matchSpinner").textContent = "";
+      $("matchTitle").textContent = `正在匹配「${cfg.title}」对手…`;
+      $("matchSub").textContent = "寻找同样不想干活的打工人";
+      $("matchOppAvatar").textContent = "?";
+      $("matchOppName").textContent = "匹配中…";
+      $("matchOppTag").textContent = "";
+      $("maskPicker").classList.add("hidden");
+      $("cameraGate").classList.add("hidden");
+
+      clearTimeout(state.matchTimerId);
+      const chosen = OPPONENTS[Math.floor(Math.random() * OPPONENTS.length)];
+      state.opponent = chosen;
+
+      let ticks = 0;
+      const shuffle = setInterval(() => {
+        const r = OPPONENTS[ticks % OPPONENTS.length];
+        $("matchOppAvatar").textContent = r.emoji;
+        $("matchOppName").textContent = r.name;
+        ticks++;
+      }, 105);
+
+      state.matchTimerId = setTimeout(() => {
+        clearInterval(shuffle);
+        $("matchSpinner").className = "px-spinner done";
+        $("matchSpinner").textContent = "✓";
+        $("matchTitle").textContent = "匹配成功！准备开整";
+        $("matchSub").textContent = "已模拟打工人对手，随时开局";
+        $("matchOppAvatar").textContent = chosen.emoji;
+        $("matchOppName").textContent = chosen.name;
+        $("matchOppTag").textContent = chosen.tag;
+
+        if (gameId === "punch") {
+          renderMaskOptions();
+          $("maskPicker").classList.remove("hidden");
+        }
+        $("cameraGate").classList.remove("hidden");
+        $("gateHint").textContent = camera.active
+          ? "摄像头已就绪！点击直接开玩"
+          : "建议开启摄像头体验体感操作（画面仅本地处理）";
+        $("btnEnableAndStart").textContent = camera.active ? "直接开始体感对局 →" : "开启摄像头开玩";
+      }, 780);
+    });
+  }
+
+  function renderMaskOptions() {
+    const box = $("maskOptions");
+    box.innerHTML = "";
+    BOSS_MASKS.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.className = "mask-chip" + (!state.customFaceUrl && state.selectedMask.id === m.id ? " selected" : "");
+      btn.textContent = `${m.emoji} ${m.label}`;
+      btn.onclick = () => {
+        state.customFaceUrl = null;
+        state.customFaceImg = null;
+        state.selectedMask = m;
+        $("matchOppAvatar").textContent = m.emoji;
+        $("matchOppName").textContent = m.label;
+        renderMaskOptions();
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  // ----- Start / Stop Game -----
+  async function startGame(useCamera) {
+    window.sfx.unlock();
+    if (useCamera && !camera.active) {
+      $("btnEnableAndStart").textContent = "请求摄像头权限中…";
+      const ok = await camera.start();
+      updateCameraBadge();
+      if (!ok) {
+        showToast(camera.error || "未能开启摄像头，已切换键鼠模式", 3200);
+      }
+    }
+
+    const cfg = GAMES[state.gameId];
+    state.running = true;
+    state.timeLeft = cfg.duration;
+    state.elapsed = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.lastHitTime = 0;
+    state.hits = 0;
+    state.deflects = 0;
+    state.misses = 0;
+    state.stretchSeconds = 0;
+    state.caughtCount = 0;
+    state.calmStreak = 0;
+    state.oppHp = 100;
+    state.oppRage = 0;
+    state.playerMeter = 0;
+    state.particles = [];
+    state.floatingTexts = [];
+    state.pots = [];
+    state.zoneGlow = { left: 0, right: 0, top: 0 };
+    state.cooldowns = { left: 0, right: 0, blame: 0, taunt: 0, spawn: 0.6, caught: 0, calmTick: 0 };
+    state.light = "green";
+    state.lightTimer = 3.2;
+    state.bossPatrolX = 480;
+    state.bossPatrolDir = -1;
+    state.breathPhase = "in";
+    state.breathClock = 0;
+    state.quoteIdx = 0;
+    state.quoteTimer = 5.5;
+
+    $("arenaShell").setAttribute("data-theme", cfg.id);
+    $("hudGameTitle").textContent = cfg.title;
+    $("hudTimer").textContent = cfg.duration;
+    $("hudScore").textContent = "0";
+    $("oppMeterLabel").textContent = cfg.oppMeterLabel;
+    $("playerMeterLabel").textContent = cfg.playerMeterLabel;
+    $("keyHint").textContent = cfg.keyHint;
+    $("modePill").textContent = camera.active ? "摄像头体感中" : "键鼠模式";
+    $("liveFeed").innerHTML = "";
+    renderOpponentFace();
+    buildTouchControls(cfg.id);
+
+    if (cfg.id === "punch") {
+      setBanner("对着对面戴老板面具的对手狂出拳！", "amber");
+      $("oppBubble").textContent = "“我就站这儿，看你能坚持几秒！”";
+    } else if (cfg.id === "blame") {
+      setBanner("锅飞来了！偏头或挥手顶回去", "amber");
+      $("oppBubble").textContent = "“这个需求很简单，明天给我？”";
+    } else if (cfg.id === "stretch") {
+      setBanner("绿灯：趁老板背身快举手伸懒腰！", "green");
+      $("oppBubble").textContent = "（老板正背过身泡咖啡…）";
+      window.sfx.greenLight();
+    } else if (cfg.id === "calm") {
+      setBanner("慢吸气 4 秒… 稳住别破防", "green");
+      $("oppBubble").textContent = CALM_QUOTES[0];
+    }
+
+    showView("viewArena");
+    state.lastFrameTs = performance.now();
+    cancelAnimationFrame(state.rafId);
+    state.rafId = requestAnimationFrame(loop);
+  }
+
+  function buildTouchControls(gameId) {
+    const box = $("touchControls");
+    box.innerHTML = "";
+    if (gameId === "punch") {
+      box.innerHTML = `
+        <button class="touch-btn" id="tcLeft">左直拳 (A)</button>
+        <button class="touch-btn" id="tcRight">右摆拳 (D)</button>`;
+      $("tcLeft").onclick = () => triggerPunch("left");
+      $("tcRight").onclick = () => triggerPunch("right");
+    } else if (gameId === "blame") {
+      box.innerHTML = `
+        <button class="touch-btn" id="tcBLeft">← 顶左边</button>
+        <button class="touch-btn" id="tcBRight">顶右边 →</button>
+        <button class="touch-btn span-2" id="tcBTop">↑ 顶头顶</button>`;
+      $("tcBLeft").onclick = () => triggerBlameSwing("left");
+      $("tcBRight").onclick = () => triggerBlameSwing("right");
+      $("tcBTop").onclick = () => triggerBlameSwing("top");
+    } else if (gameId === "stretch") {
+      box.innerHTML = `<button class="touch-btn span-2" id="tcHold">按住偷伸懒腰（松开定格）</button>`;
+      const b = $("tcHold");
+      b.onpointerdown = (e) => { e.preventDefault(); state.spaceHeld = true; };
+      b.onpointerup = () => { state.spaceHeld = false; };
+      b.onpointerleave = () => { state.spaceHeld = false; };
+    } else if (gameId === "calm") {
+      box.innerHTML = `<button class="touch-btn span-2" id="tcCalm">按住跟随呼吸稳心态</button>`;
+      const b = $("tcCalm");
+      b.onpointerdown = (e) => { e.preventDefault(); state.spaceHeld = true; };
+      b.onpointerup = () => { state.spaceHeld = false; };
+      b.onpointerleave = () => { state.spaceHeld = false; };
+    }
+  }
+
+  function stopGame(toLobby = false) {
+    state.running = false;
+    cancelAnimationFrame(state.rafId);
+    if (toLobby) wipeTo(() => showView("viewLobby"));
+  }
+
+  // ----- Game Actions -----
+  function triggerPunch(side) {
+    if (!state.running || state.gameId !== "punch") return;
+    const now = performance.now();
+    if (now - state.lastHitTime < 1400) state.combo++;
+    else state.combo = 1;
+    state.lastHitTime = now;
+    state.hits++;
+
+    const dmg = 10 + Math.min(18, state.combo * 2);
+    state.score += dmg;
+    state.oppHp = Math.max(0, state.oppHp - 3.5);
+    state.bossHead.hitTimer = 0.28;
+    state.bossHead.hitDir = side === "left" ? 1 : -1;
+    if (side === "left") state.bossHead.punchAnimLeft = 0.22;
+    else state.bossHead.punchAnimRight = 0.22;
+
+    if (state.oppHp <= 0) {
+      state.oppHp = 100;
+      state.bossHead.dizzyTimer = 2.0;
+      spawnFloat("K.O.! +50", 320, 140, PAL.sun, 34);
+      addFeed("把老板打晕一次！奖励 +50");
+      state.score += 50;
+      window.sfx.combo();
+    } else if (state.combo >= 3 && state.combo % 3 === 0) {
+      window.sfx.combo();
+    } else {
+      window.sfx.punch();
+    }
+
+    const hitX = state.bossHead.x + (side === "left" ? -42 : 42);
+    const hitY = state.bossHead.y + (Math.random() * 28 - 14);
+    state.zoneGlow[side] = 1.0;
+    spawnSparks(hitX, hitY, side === "left" ? PAL.coral : PAL.sun, 12);
+    spawnFloat(state.combo >= 3 ? `COMBO x${state.combo}` : `+${dmg}`, hitX, hitY - 12, PAL.cream, state.combo >= 3 ? 28 : 22);
+    shakeOpponent();
+    $("hudScore").textContent = Math.round(state.score);
+    addFeed(`${side === "left" ? "左直拳" : "右摆拳"}命中 +${dmg}`);
+
+    if (state.cooldowns.taunt <= 0) {
+      const lines = ["哎哟喂！轻点！", "扣你绩效啊！", "这拳带风啊…", "别打脸，下午要开会！", "明天别迟到！"];
+      $("oppBubble").textContent = `“${lines[Math.floor(Math.random() * lines.length)]}”`;
+      state.cooldowns.taunt = 2.6;
+    }
+  }
+
+  function triggerBlameSwing(zone) {
+    if (!state.running || state.gameId !== "blame") return;
+    state.zoneGlow[zone] = 1.0;
+    let deflected = false;
+    for (let i = state.pots.length - 1; i >= 0; i--) {
+      const p = state.pots[i];
+      if (!p.hit && (p.zone === zone || (Math.abs(p.x - 320) < 160 && zone === "top"))) {
+        p.hit = true;
+        p.vx = p.zone === "left" ? -11 : p.zone === "right" ? 11 : (Math.random() > 0.5 ? 8 : -8);
+        p.vy = -8;
+        state.deflects++;
+        state.score += 25;
+        state.oppHp = Math.max(0, state.oppHp - 6);
+        spawnSparks(p.x, p.y, PAL.plantLight, 10);
+        spawnFloat("弹飞 +25", p.x, p.y - 22, PAL.sun, 24);
+        addFeed(`顶飞「${p.label}」+25`);
+        shakeOpponent();
+        window.sfx.deflect();
+        deflected = true;
+        break;
+      }
+    }
+    if (!deflected) window.sfx.punch();
+    $("hudScore").textContent = Math.round(state.score);
+  }
+
+  // ----- Main Loop -----
+  function loop(ts) {
+    if (!state.running) return;
+    const dt = Math.min(0.05, (ts - state.lastFrameTs) / 1000);
+    state.lastFrameTs = ts;
+    state.elapsed += dt;
+    state.timeLeft = Math.max(0, GAMES[state.gameId].duration - state.elapsed);
+
+    $("hudTimer").textContent = Math.ceil(state.timeLeft);
+    for (const k of Object.keys(state.cooldowns)) {
+      state.cooldowns[k] = Math.max(0, state.cooldowns[k] - dt);
+    }
+    state.zoneGlow.left = Math.max(0, state.zoneGlow.left - dt * 3.2);
+    state.zoneGlow.right = Math.max(0, state.zoneGlow.right - dt * 3.2);
+    state.zoneGlow.top = Math.max(0, state.zoneGlow.top - dt * 3.2);
+
+    const m = camera.sample();
+    ctx.imageSmoothingEnabled = false;
+
+    if (state.gameId === "punch") updatePunch(dt, m, stageCanvas.width, stageCanvas.height);
+    else if (state.gameId === "blame") updateBlame(dt, m, stageCanvas.width, stageCanvas.height);
+    else if (state.gameId === "stretch") updateStretch(dt, m, stageCanvas.width, stageCanvas.height);
+    else if (state.gameId === "calm") updateCalm(dt, m, stageCanvas.width, stageCanvas.height);
+
+    drawFX(dt);
+
+    if (state.timeLeft <= 0) {
+      finishGame();
+      return;
+    }
+    state.rafId = requestAnimationFrame(loop);
+  }
+
+  // ===== GAME 1: 暴揍老板 PK (Office Boxing Ring, First-Person) =====
+  function updatePunch(dt, m, w, h) {
+    if (camera.active) {
+      if (m.left > 0.28 && state.cooldowns.left <= 0) {
+        triggerPunch("left");
+        state.cooldowns.left = 0.34;
+      }
+      if (m.right > 0.28 && state.cooldowns.right <= 0) {
+        triggerPunch("right");
+        state.cooldowns.right = 0.34;
+      }
+    }
+
+    const bh = state.bossHead;
+    bh.hitTimer = Math.max(0, bh.hitTimer - dt);
+    bh.dizzyTimer = Math.max(0, bh.dizzyTimer - dt);
+    bh.punchAnimLeft = Math.max(0, bh.punchAnimLeft - dt);
+    bh.punchAnimRight = Math.max(0, bh.punchAnimRight - dt);
+    bh.x = w / 2;
+    bh.y = 192;
+
+    // Cozy office boxing ring backdrop
+    PA.rect(ctx, 0, 0, w, 178, PAL.wall);
+    // Sunny windows behind the ring
+    [40, 250, 460].forEach((wx) => {
+      PA.box(ctx, wx, 24, 130, 112, PAL.sky, PAL.woodDark);
+      PA.rect(ctx, wx + 4, 28, 122, 30, PAL.skyLight);
+      const cx = wx + ((state.elapsed * 16 + wx) % 100);
+      PA.rect(ctx, cx, 42, 34, 10, PAL.cream);
+      PA.rect(ctx, wx + 64, 28, 4, 104, PAL.wood);
+    });
+    // Floorboards
+    PA.rect(ctx, 0, 178, w, h - 178, PAL.floorA);
+    for (let y = 178; y < h; y += 26) {
+      PA.rect(ctx, 0, y, w, 2, PAL.floorLine);
+    }
+    // Red ring mat
+    PA.box(ctx, 48, 280, w - 96, 170, "#E7A396", PAL.ink);
+    PA.rect(ctx, 64, 294, w - 128, 142, "#EEB5AA");
+
+    // Ring posts & chunky pixel ropes
+    PA.box(ctx, 36, 152, 20, 210, PAL.woodDark, PAL.ink);
+    PA.box(ctx, w - 56, 152, 20, 210, PAL.woodDark, PAL.ink);
+    [192, 232, 272].forEach((ry, idx) => {
+      PA.rect(ctx, 56, ry, w - 112, 8, PAL.ink);
+      PA.rect(ctx, 56, ry + 2, w - 112, 4, idx === 1 ? PAL.cream : PAL.coral);
+    });
+
+    // Potted pixel plants on corners
+    PA.drawPlant(ctx, 28, 355, Math.floor(state.elapsed * 3), 0);
+    PA.drawPlant(ctx, w - 28, 355, Math.floor(state.elapsed * 3) + 1, 1);
+
+    // Opponent wearing boss mask
+    const hitNorm = bh.hitTimer / 0.28;
+    const swayX = Math.sin(state.elapsed * 2.0) * 16;
+    const bobY = Math.sin(state.elapsed * 3.8) * 5;
+    const shakeX = hitNorm > 0 ? Math.sin(hitNorm * Math.PI * 5) * 28 * bh.hitDir : 0;
+    const shakeY = hitNorm > 0 ? -Math.sin(hitNorm * Math.PI) * 14 : 0;
+    const angle = hitNorm > 0
+      ? Math.sin(hitNorm * Math.PI * 3) * 0.28 * bh.hitDir
+      : bh.dizzyTimer > 0 ? Math.sin(state.elapsed * 12) * 0.12 : 0;
+    const ox = bh.x + swayX + shakeX;
+    const oy = bh.y + bobY + shakeY;
+    const r = bh.size / 2;
+
+    // Screen shake on big impact
+    ctx.save();
+    if (hitNorm > 0.4) {
+      ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 8);
+    }
+
+    // Suit torso
+    ctx.save();
+    ctx.translate(ox, oy + r + 10);
+    ctx.rotate(angle * 0.35);
+    PA.box(ctx, -112, 0, 224, 168, PAL.suit, PAL.ink);
+    PA.rect(ctx, -34, 4, 68, 72, PAL.shirtWhite);
+    PA.rect(ctx, -10, 6, 20, 88, PAL.coral);
+    PA.box(ctx, 42, 42, 56, 24, PAL.sun, PAL.ink);
+    ctx.fillStyle = PAL.ink;
+    ctx.font = "900 11px -apple-system, PingFang SC, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("戴面具对手", 70, 58);
+    ctx.restore();
+
+    // Boss Mask Head
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(angle);
+    // Elastic strap
+    PA.rect(ctx, -r - 12, -4, (r + 12) * 2, 10, PAL.ink);
+    PA.rect(ctx, -r - 10, -2, (r + 10) * 2, 6, PAL.cream);
+
+    // Mask frame (chunky pixel circle/square badge)
+    ctx.beginPath();
+    ctx.roundRect(-r, -r, r * 2, r * 2, 24);
+    ctx.closePath();
+    ctx.save();
+    ctx.clip();
+    if (state.customFaceImg && state.customFaceImg.complete) {
+      const img = state.customFaceImg;
+      const ratio = Math.max((r * 2) / img.naturalWidth, (r * 2) / img.naturalHeight);
+      const dw = img.naturalWidth * ratio;
+      const dh = img.naturalHeight * ratio;
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    } else {
+      ctx.fillStyle = PAL.cream;
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+      ctx.font = `${Math.round(bh.size * 0.68)}px -apple-system, Apple Color Emoji, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(state.selectedMask.emoji, 0, 8);
+    }
+    if (hitNorm > 0) {
+      ctx.fillStyle = `rgba(239, 113, 94, ${hitNorm * 0.55})`;
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+    }
+    ctx.restore();
+
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = PAL.ink;
+    ctx.beginPath();
+    ctx.roundRect(-r, -r, r * 2, r * 2, 24);
+    ctx.stroke();
+
+    // Label banner above head
+    const tag = state.customFaceUrl ? `${state.opponent.name}（老板照片）` : `戴「${state.selectedMask.label}」面具`;
+    ctx.font = "900 12px -apple-system, PingFang SC, sans-serif";
+    const tw = Math.max(120, ctx.measureText(tag).width + 20);
+    PA.box(ctx, -tw / 2, -r - 32, tw, 24, PAL.sun, PAL.ink);
+    ctx.fillStyle = PAL.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tag, 0, -r - 20);
+
+    // Dizzy pixel stars on K.O.
+    if (bh.dizzyTimer > 0) {
+      const a = state.elapsed * 7;
+      for (let i = 0; i < 3; i++) {
+        const sx = Math.cos(a + i * 2.1) * (r + 16);
+        const sy = -r * 0.6 + Math.sin(a + i * 2.1) * 10;
+        PA.box(ctx, sx - 6, sy - 6, 12, 12, PAL.sun, PAL.ink);
+      }
+    }
+    ctx.restore();
+
+    // First-person chunky pixel red boxing gloves swooping from bottom corners
+    const drawPixelGlove = (side, anim) => {
+      const p = anim / 0.22;
+      const baseX = side === "left" ? 190 : w - 190;
+      const baseY = h - 48;
+      const targetX = ox + (side === "left" ? -38 : 38);
+      const targetY = oy + 8;
+      const ease = p > 0 ? Math.sin(p * Math.PI) : 0;
+      const gx = baseX + (targetX - baseX) * ease;
+      const gy = baseY + (targetY - baseY) * ease + Math.sin(state.elapsed * 5 + (side === "left" ? 0 : 1.5)) * 6 * (1 - ease);
+      const gs = 1 + ease * 0.35;
+
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.scale(side === "left" ? gs : -gs, gs);
+      // Cuff
+      PA.box(ctx, -26, 20, 52, 24, PAL.cream, PAL.ink);
+      PA.rect(ctx, -18, 26, 36, 8, PAL.creamDark);
+      // Main red glove body
+      PA.box(ctx, -34, -30, 68, 54, PAL.coral, PAL.ink);
+      PA.rect(ctx, -26, -22, 24, 14, PAL.coralLight);
+      PA.rect(ctx, 10, -22, 18, 38, PAL.coralDark);
+      // Thumb
+      PA.box(ctx, 24, -4, 20, 26, PAL.coral, PAL.ink);
+      ctx.restore();
+    };
+    drawPixelGlove("left", bh.punchAnimLeft);
+    drawPixelGlove("right", bh.punchAnimRight);
+    ctx.restore();
+
+    // Unmasked user webcam inside retro CRT frame
+    drawPixelWebcamPiP(18, h - 126, 144, 106, m, "我（体感）");
+
+    $("oppMeterFill").style.width = `${state.oppHp}%`;
+    $("oppMeterVal").textContent = `${Math.round(state.oppHp)}%`;
+    $("playerMeterFill").style.width = `${Math.min(100, state.combo * 12)}%`;
+    $("playerMeterVal").textContent = `x${state.combo}`;
+  }
+
+  // ===== GAME 2: 甩锅大作战 (Chaotic Pixel Office) =====
+  function updateBlame(dt, m, w, h) {
+    // Warm chaotic pixel office background
+    PA.rect(ctx, 0, 0, w, 170, "#F9E7BE");
+    PA.rect(ctx, 0, 170, w, h - 170, PAL.floorA);
+    for (let y = 170; y < h; y += 28) PA.rect(ctx, 0, y, w, 2, PAL.floorLine);
+    // Giant paper stacks decorating left & right
+    PA.drawPaperStack(ctx, 26, 340, 14);
+    PA.drawPaperStack(ctx, w - 76, 330, 12);
+    // Centered desk + pixel worker avatar deflecting
+    PA.drawDesk(ctx, 210, 290, 220, 74);
+    const workerPose = (state.zoneGlow.left > 0.1 || state.zoneGlow.right > 0.1 || state.zoneGlow.top > 0.1) ? "deflect" : "idle";
+    PA.drawWorker(ctx, w / 2, 315, {
+      shirt: PAL.sun,
+      shirtLight: PAL.sunLight,
+      hair: PAL.hairBrown,
+      pose: workerPose,
+      frame: Math.floor(state.elapsed * 8),
+      facing: state.zoneGlow.left > state.zoneGlow.right ? -1 : 1,
+      scale: 2.3,
+      sweat: true,
+    });
+
+    // Spawn flying pots
+    if (state.cooldowns.spawn <= 0) {
+      const zones = ["left", "right", "top"];
+      const zone = zones[Math.floor(Math.random() * zones.length)];
+      const label = BLAME_WORDS[Math.floor(Math.random() * BLAME_WORDS.length)];
+      const startX = zone === "left" ? 60 : zone === "right" ? w - 60 : w / 2;
+      const startY = zone === "top" ? -24 : 70 + Math.random() * 140;
+      const targetX = zone === "left" ? 165 : zone === "right" ? w - 165 : w / 2;
+      const targetY = zone === "top" ? 130 : 225;
+      state.pots.push({
+        zone, label, x: startX, y: startY,
+        vx: (targetX - startX) * 0.45,
+        vy: (targetY - startY) * 0.45 + (zone === "top" ? 95 : 22),
+        life: 3.8, hit: false,
+      });
+      state.cooldowns.spawn = Math.max(0.95, 1.85 - state.elapsed * 0.025);
+    }
+
+    // Webcam deflect triggers
+    if (camera.active && state.cooldowns.blame <= 0) {
+      if (m.left > 0.28 || (m.centroidX < -0.35 && m.overall > 0.16)) {
+        triggerBlameSwing("left");
+        state.cooldowns.blame = 0.28;
+      } else if (m.right > 0.28 || (m.centroidX > 0.35 && m.overall > 0.16)) {
+        triggerBlameSwing("right");
+        state.cooldowns.blame = 0.28;
+      } else if (m.top > 0.26) {
+        triggerBlameSwing("top");
+        state.cooldowns.blame = 0.28;
+      }
+    }
+
+    // Subtle zone target boxes
+    ctx.save();
+    ctx.strokeStyle = PAL.woodDark;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.strokeRect(24, 96, 150, 220);
+    ctx.strokeRect(w - 174, 96, 150, 220);
+    ctx.strokeRect(210, 24, 220, 106);
+    ctx.restore();
+
+    // Update & render flying pixel pots / work bubbles
+    for (let i = state.pots.length - 1; i >= 0; i--) {
+      const p = state.pots[i];
+      p.x += p.vx * dt * 60 * 0.022;
+      p.y += p.vy * dt * 60 * 0.022;
+      if (p.hit) {
+        p.x += p.vx * 1.4;
+        p.y += p.vy * 1.4;
+      }
+      p.life -= dt;
+
+      // Draw pixel frying pan + speech label
+      PA.drawFryingPan(ctx, p.x - 56, p.y, p.hit ? state.elapsed * 18 : state.elapsed * 4);
+      PA.box(ctx, p.x - 42, p.y - 20, 108, 40, p.hit ? PAL.plantLight : PAL.coral, PAL.ink);
+      ctx.fillStyle = p.hit ? PAL.ink : PAL.cream;
+      ctx.font = "900 14px -apple-system, PingFang SC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(p.label, p.x + 12, p.y + 5);
+
+      if (p.life <= 0 || p.y > h + 40 || p.x < -120 || p.x > w + 120) {
+        if (!p.hit) {
+          state.misses++;
+          addFeed(`被「${p.label}」砸中了…`);
+          window.sfx.hit();
+        }
+        state.pots.splice(i, 1);
+      }
+    }
+
+    drawPixelWebcamPiP(18, h - 126, 144, 106, m, "我（挥手）");
+
+    $("oppMeterFill").style.width = `${Math.min(100, state.deflects * 7)}%`;
+    $("oppMeterVal").textContent = `${state.deflects} 锅`;
+    $("playerMeterFill").style.width = `${Math.min(100, (state.deflects / Math.max(1, state.deflects + state.misses)) * 100)}%`;
+    $("playerMeterVal").textContent = `${state.deflects}飞/${state.misses}砸`;
+  }
+
+  // ===== GAME 3: 红灯绿灯：偷摸伸懒腰 (Side-View Sunny Office) =====
+  function updateStretch(dt, m, w, h) {
+    state.lightTimer -= dt;
+    if (state.lightTimer <= 0) {
+      if (state.light === "green") {
+        state.light = "warn";
+        state.lightTimer = 0.9;
+        setBanner("黄灯：老板好像要回头了！快收手…", "amber");
+        $("oppBubble").textContent = "（椅子嘎吱响了一声…）";
+      } else if (state.light === "warn") {
+        state.light = "red";
+        state.lightTimer = 2.0 + Math.random() * 1.4;
+        setBanner("红灯！定格假装认真看文档！", "red");
+        $("oppBubble").textContent = "“盯着你：进度怎么样了？”";
+        window.sfx.redLight();
+      } else {
+        state.light = "green";
+        state.lightTimer = 3.0 + Math.random() * 1.8;
+        setBanner("绿灯！趁老板背身快举手伸懒腰！", "green");
+        $("oppBubble").textContent = "（老板背过身泡咖啡…）";
+        window.sfx.greenLight();
+      }
+    }
+
+    const isGreen = state.light === "green";
+    const isRed = state.light === "red";
+    const activeStretch = camera.active ? m.top > 0.2 : state.spaceHeld;
+    const movingOnRed = camera.active ? m.overall > 0.24 : state.spaceHeld;
+
+    // Side-view office lighting changes with traffic light!
+    PA.rect(ctx, 0, 0, w, 240, isRed ? "#D8C6C8" : isGreen ? "#F9F0D7" : "#F5E4BA");
+    // Big window
+    PA.box(ctx, 64, 34, 240, 146, isRed ? "#7FA4BA" : PAL.sky, PAL.woodDark);
+    PA.rect(ctx, 68, 38, 232, 34, isRed ? "#9DC0D4" : PAL.skyLight);
+    PA.rect(ctx, 180, 38, 6, 138, PAL.wood);
+    PA.rect(ctx, 0, 240, w, h - 240, isRed ? "#BFAEA2" : PAL.floorA);
+
+    // Big pixel traffic light mounted on the wall
+    PA.box(ctx, 336, 44, 48, 118, PAL.ink, PAL.ink);
+    PA.box(ctx, 346, 56, 28, 28, isRed ? PAL.coral : "#593838", PAL.ink);
+    PA.box(ctx, 346, 90, 28, 28, state.light === "warn" ? PAL.sun : "#594D2D", PAL.ink);
+    PA.box(ctx, 346, 124, 28, 28, isGreen ? PAL.plantLight : "#384E36", PAL.ink);
+
+    // Employee desk on left
+    PA.drawDesk(ctx, 78, 294, 178, 72);
+    PA.drawMonitor(ctx, 108, 240, 62, 46, Math.floor(state.elapsed * 3), PAL.plantLight);
+    PA.drawCoffeeMug(ctx, 198, 276, state.elapsed);
+    PA.drawWorker(ctx, 168, 326, {
+      shirt: PAL.plant,
+      shirtLight: PAL.plantLight,
+      hair: PAL.hairDark,
+      pose: activeStretch ? "stretch" : "type",
+      frame: Math.floor(state.elapsed * 8),
+      facing: 1,
+      scale: 2.3,
+    });
+    if (isGreen && activeStretch) {
+      // Happy yellow sparkles above stretching hands
+      PA.rect(ctx, 136, 212 - (Math.floor(state.elapsed * 8) % 2) * 6, 8, 8, PAL.sun);
+      PA.rect(ctx, 196, 216 + (Math.floor(state.elapsed * 8) % 2) * 6, 8, 8, PAL.sunLight);
+    }
+
+    // Patrolling Boss NPC on right
+    if (isGreen) {
+      state.bossPatrolX += state.bossPatrolDir * dt * 55;
+      if (state.bossPatrolX < 410) state.bossPatrolDir = 1;
+      if (state.bossPatrolX > 560) state.bossPatrolDir = -1;
+    }
+    PA.drawBoss(ctx, state.bossPatrolX, 378, {
+      facing: isRed ? -1 : state.bossPatrolDir,
+      frame: isGreen ? Math.floor(state.elapsed * 6) : 0,
+      scale: 2.5,
+      alert: isRed,
+    });
+
+    if (isGreen && activeStretch) {
+      state.stretchSeconds += dt;
+      state.score += dt * 36;
+      state.playerMeter = Math.min(100, state.playerMeter + dt * 45);
+      $("hudScore").textContent = Math.round(state.score);
+      if (Math.random() < 0.22) spawnSparks(168, 215, PAL.sun, 2);
+    } else if (isRed && movingOnRed && state.cooldowns.caught <= 0) {
+      state.caughtCount++;
+      state.score = Math.max(0, state.score - 25);
+      state.oppRage = Math.min(100, state.oppRage + 32);
+      state.cooldowns.caught = 1.0;
+      $("hudScore").textContent = Math.round(state.score);
+      spawnFloat("抓包! -25", 180, 175, PAL.coral, 34);
+      addFeed("红灯没定格，被老板盯上了！");
+      shakeOpponent();
+      window.sfx.caught();
+    } else {
+      state.playerMeter = Math.max(0, state.playerMeter - dt * 20);
+    }
+
+    drawPixelWebcamPiP(w - 162, 18, 144, 106, m, "我（举手）");
+
+    $("oppMeterFill").style.width = `${state.oppRage}%`;
+    $("oppMeterVal").textContent = `${Math.round(state.oppRage)}%`;
+    $("playerMeterFill").style.width = `${Math.round(state.playerMeter)}%`;
+    $("playerMeterVal").textContent = `${state.stretchSeconds.toFixed(1)}s`;
+  }
+
+  // ===== GAME 4: 对线降压 (Cozy Lavender Desk & Pixel Breath Ring) =====
+  function updateCalm(dt, m, w, h) {
+    state.quoteTimer -= dt;
+    if (state.quoteTimer <= 0) {
+      state.quoteIdx = (state.quoteIdx + 1) % CALM_QUOTES.length;
+      $("oppBubble").textContent = CALM_QUOTES[state.quoteIdx];
+      state.quoteTimer = 6.0;
+      shakeOpponent();
+    }
+
+    state.breathClock += dt;
+    const cycle = state.breathClock % 10;
+    let ringRadius = 64;
+    let phaseLabel = "慢吸气";
+    let phaseColor = PAL.plant;
+    if (cycle < 4) {
+      state.breathPhase = "in";
+      ringRadius = 56 + (cycle / 4) * 58;
+      phaseLabel = `吸气 ${Math.ceil(4 - cycle)}`;
+    } else if (cycle < 6) {
+      state.breathPhase = "hold";
+      ringRadius = 114;
+      phaseLabel = `停顿 ${Math.ceil(6 - cycle)}`;
+      phaseColor = PAL.sun;
+    } else {
+      state.breathPhase = "out";
+      ringRadius = 114 - ((cycle - 6) / 4) * 58;
+      phaseLabel = `呼气 ${Math.ceil(10 - cycle)}`;
+      phaseColor = PAL.purple;
+    }
+
+    const isCalm = camera.active ? m.center < 0.2 : (state.spaceHeld || state.breathPhase !== "out");
+    if (isCalm) {
+      state.calmStreak += dt;
+      state.score += dt * 16;
+      state.playerMeter = Math.min(100, state.playerMeter + dt * 22);
+      state.oppRage = Math.min(100, state.oppRage + dt * 6);
+      if (state.cooldowns.calmTick <= 0) {
+        window.sfx.calmTick();
+        state.cooldowns.calmTick = 2.0;
+      }
+    } else {
+      state.playerMeter = Math.max(0, state.playerMeter - dt * 32);
+    }
+    $("hudScore").textContent = Math.round(state.score);
+    setBanner(isCalm ? `稳住心态！${phaseLabel}` : "检测到烦躁晃动！深呼气放松下颌", isCalm ? "green" : "red");
+
+    // Cozy late-afternoon pixel room
+    PA.rect(ctx, 0, 0, w, 240, "#EDE8F8");
+    PA.box(ctx, 44, 38, 190, 128, "#C7BCEB", PAL.woodDark);
+    PA.rect(ctx, 48, 42, 182, 42, "#E4DDF7");
+    PA.rect(ctx, 0, 240, w, h - 240, PAL.floorA);
+    PA.drawPlant(ctx, 560, 260, Math.floor(state.elapsed * 2), 0);
+
+    // Desk, blinking message monitor & steaming coffee
+    PA.drawDesk(ctx, 180, 310, 280, 80);
+    PA.drawMonitor(ctx, 210, 250, 74, 52, Math.floor(state.elapsed * 5), PAL.coralLight);
+    PA.drawCoffeeMug(ctx, 398, 288, state.elapsed * 1.4);
+
+    // Worker sprite reacting to calmness
+    PA.drawWorker(ctx, 326, 336, {
+      shirt: PAL.purple,
+      shirtLight: PAL.purpleLight,
+      hair: PAL.hairBrown,
+      pose: isCalm ? "calm" : "idle",
+      frame: Math.floor(state.elapsed * 4),
+      facing: -1,
+      scale: 2.2,
+      blink: isCalm,
+      sweat: !isCalm,
+      glasses: true,
+    });
+
+    // Stepped concentric pixel breathing ring in upper-center
+    ctx.save();
+    ctx.translate(w / 2, 152);
+    const steps = 16;
+    ctx.fillStyle = PAL.ink;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringRadius + 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = phaseColor;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PAL.cream;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(30, ringRadius - 14), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = PAL.ink;
+    ctx.font = "900 22px -apple-system, PingFang SC, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(phaseLabel, 0, 2);
+    // Corner pixel ticks
+    for (let i = 0; i < steps; i++) {
+      if (i % 4 !== 0) continue;
+      const ang = (i / steps) * Math.PI * 2;
+      PA.rect(ctx, Math.cos(ang) * (ringRadius + 10) - 3, Math.sin(ang) * (ringRadius + 10) - 3, 6, 6, PAL.cream);
+    }
+    ctx.restore();
+
+    drawPixelWebcamPiP(18, h - 126, 144, 106, m, "我（稳态）");
+
+    $("oppMeterFill").style.width = `${Math.round(state.oppRage)}%`;
+    $("oppMeterVal").textContent = `${Math.round(state.oppRage)}%`;
+    $("playerMeterFill").style.width = `${Math.round(state.playerMeter)}%`;
+    $("playerMeterVal").textContent = `${state.calmStreak.toFixed(1)}s`;
+  }
+
+  function drawFX(dt) {
+    // Chunky square pixel sparks
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= dt * 2.2;
+      if (p.life <= 0) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      PA.box(ctx, p.x - p.s / 2, p.y - p.s / 2, p.s, p.s, p.color, PAL.ink);
+    }
+
+    // Crisp pixel floating score numbers
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.y += ft.vy;
+      ft.life -= dt * 1.15;
+      if (ft.life <= 0) {
+        state.floatingTexts.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = ft.life;
+      ctx.font = `900 ${ft.size}px "Silkscreen", -apple-system, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = PAL.ink;
+      ctx.fillText(ft.text, ft.x + 3, ft.y + 3);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  // ----- Result Slip & Celebration Animation -----
+  function startCelebrateAnim() {
+    const c = $("resultCelebrateCanvas");
+    const cx = c.getContext("2d");
+    const start = performance.now();
+    const tick = (ts) => {
+      if (state.view !== "viewResult") return;
+      const t = (ts - start) / 1000;
+      const f = Math.floor(t * 6);
+      cx.imageSmoothingEnabled = false;
+      cx.clearRect(0, 0, c.width, c.height);
+      // Confetti pixels
+      for (let i = 0; i < 6; i++) {
+        const px = 8 + ((i * 7 + f * 3) % 34);
+        const py = 4 + ((i * 9 + f * 4) % 24);
+        cx.fillStyle = [PAL.coral, PAL.sun, PAL.plant, PAL.purple][i % 4];
+        cx.fillRect(px, py, 2, 2);
+      }
+      PA.drawWorker(cx, 24, 42, {
+        shirt: state.gameId === "punch" ? PAL.coral : state.gameId === "blame" ? PAL.sun : state.gameId === "stretch" ? PAL.plant : PAL.purple,
+        shirtLight: PAL.cream,
+        pose: "cheer",
+        frame: f,
+        blush: true,
+        scale: 1,
+      });
+      state.celebrateAnimId = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(state.celebrateAnimId);
+    state.celebrateAnimId = requestAnimationFrame(tick);
+  }
+
+  function finishGame() {
+    state.running = false;
+    cancelAnimationFrame(state.rafId);
+    window.sfx.win();
+
+    const cfg = GAMES[state.gameId];
+    const pct = Math.min(99, Math.max(12, Math.round(45 + state.score / 12)));
+    let headline = "";
+    let emojiRow = "";
+    let stats = [];
+
+    if (cfg.id === "punch") {
+      headline = `你刚暴揍了老板 ${state.hits} 拳！`;
+      emojiRow = "🥊" + "💥".repeat(Math.min(5, Math.max(1, Math.floor(state.hits / 6)))) + "🔥";
+      stats = [`出拳 ${state.hits} 次`, `活动 35s`];
+      state.shareText = `我刚在「Genkiplay工位小游戏」暴揍老板 ${state.hits} 拳 ${emojiRow}，击败 ${pct}% 的带薪摸鱼党，顺手松开了斜方肌。`;
+    } else if (cfg.id === "blame") {
+      headline = `你成功顶飞了 ${state.deflects} 口锅！`;
+      emojiRow = "🍳" + "🛡️".repeat(Math.min(5, Math.max(1, Math.floor(state.deflects / 2)))) + "✨";
+      stats = [`甩飞 ${state.deflects} 锅`, `失误 ${state.misses} 次`];
+      state.shareText = `我刚在「甩锅大作战」顶飞了 ${state.deflects} 口锅 ${emojiRow}，击败 ${pct}% 的打工人！`;
+    } else if (cfg.id === "stretch") {
+      headline = `你偷摸伸了 ${state.stretchSeconds.toFixed(1)} 秒懒腰！`;
+      emojiRow = "🟢🙆".repeat(Math.min(3, Math.max(1, Math.floor(state.stretchSeconds / 3)))) + (state.caughtCount ? "🚨" : "😎");
+      stats = [`偷伸 ${state.stretchSeconds.toFixed(1)}s`, `被抓 ${state.caughtCount} 次`];
+      state.shareText = `我在老板眼皮底下偷伸了 ${state.stretchSeconds.toFixed(1)} 秒懒腰 ${emojiRow}，击败 ${pct}% 的打工人！`;
+    } else {
+      headline = `扛住了 ${state.quoteIdx + 1} 轮画饼没破防！`;
+      emojiRow = "🌬️😌🧘✨";
+      stats = [`冷静 ${state.calmStreak.toFixed(1)}s`, `对抗 ${state.quoteIdx + 1} 轮`];
+      state.shareText = `我刚在「对线降压」硬扛了 ${state.quoteIdx + 1} 轮画饼没破防 ${emojiRow}，击败 ${pct}% 的打工人！`;
+    }
+
+    $("resultBadge").textContent = `CLEAR · ${cfg.title}`;
+    $("resultTitleBadge").textContent = cfg.workerTitle;
+    $("resultScoreBig").textContent = Math.round(state.score);
+    $("resultHeadline").textContent = headline;
+    $("resultSub").textContent = `击败了今日 ${pct}% 的带薪摸鱼党`;
+    $("shareEmojiRow").textContent = emojiRow;
+    $("twistTitle").textContent = cfg.reveal.title;
+    $("twistDesc").textContent = cfg.reveal.desc;
+    $("twistStats").innerHTML = [cfg.reveal.category, ...stats]
+      .map((s) => `<span class="twist-chip">${s}</span>`)
+      .join("");
+
+    showView("viewResult");
+    PA.hydrateIcons($("viewResult"));
+    startCelebrateAnim();
+  }
+
+  // ----- Genki 90s Cooldown Player -----
+  function startGenkiSpriteAnim() {
+    const c = $("genkiSpriteCanvas");
+    const cx = c.getContext("2d");
+    const tick = (ts) => {
+      if (state.view !== "viewGenki") return;
+      const moves = GAMES[state.gameId || "punch"].genkiMoves;
+      const mv = moves[state.genkiStep];
+      const f = Math.floor(ts / 350);
+      cx.imageSmoothingEnabled = false;
+      cx.clearRect(0, 0, c.width, c.height);
+      PA.drawDesk(cx, 12, 34, 40, 12);
+      PA.drawWorker(cx, 32, 44, {
+        shirt: PAL.plant,
+        shirtLight: PAL.plantLight,
+        pose: mv.pose || "stretch",
+        frame: f,
+        scale: 1,
+        blush: true,
+        blink: mv.pose === "calm",
+      });
+      state.genkiAnimId = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(state.genkiAnimId);
+    state.genkiAnimId = requestAnimationFrame(tick);
+  }
+
+  function openGenkiCooldown() {
+    state.genkiStep = 0;
+    state.genkiPaused = false;
+    loadGenkiStep(0);
+    showView("viewGenki");
+    startGenkiSpriteAnim();
+    clearInterval(state.genkiTimerId);
+    state.genkiTimerId = setInterval(tickGenki, 1000);
+  }
+
+  function loadGenkiStep(idx) {
+    const moves = GAMES[state.gameId || "punch"].genkiMoves;
+    state.genkiStep = Math.max(0, Math.min(moves.length - 1, idx));
+    const mv = moves[state.genkiStep];
+    state.genkiSecLeft = mv.sec;
+    $("genkiMoveName").textContent = mv.name;
+    $("genkiMoveTip").textContent = mv.tip;
+    $("btnGenkiToggle").textContent = state.genkiPaused ? "继续" : "暂停";
+    renderGenkiTimer();
+    $("genkiStepDots").innerHTML = moves
+      .map((_, i) => `<div class="genki-step-pill ${i < state.genkiStep ? "done" : i === state.genkiStep ? "active" : ""}"></div>`)
+      .join("");
+  }
+
+  function renderGenkiTimer() {
+    const s = Math.max(0, state.genkiSecLeft);
+    $("genkiTimer").textContent = `00:${String(s).padStart(2, "0")}`;
+    const total = GAMES[state.gameId || "punch"].genkiMoves[state.genkiStep].sec;
+    $("genkiBarFill").style.width = `${((total - s) / total) * 100}%`;
+  }
+
+  function tickGenki() {
+    if (state.view !== "viewGenki" || state.genkiPaused) return;
+    state.genkiSecLeft--;
+    if (state.genkiSecLeft <= 0) {
+      const moves = GAMES[state.gameId || "punch"].genkiMoves;
+      if (state.genkiStep + 1 < moves.length) {
+        window.sfx.greenLight();
+        loadGenkiStep(state.genkiStep + 1);
+      } else {
+        clearInterval(state.genkiTimerId);
+        window.sfx.win();
+        $("genkiMoveName").textContent = "90 秒工位重启完成！";
+        $("genkiMoveTip").textContent = "肩背是不是轻快了一点？这就是 Genki 想陪你每天做的最小单位轻活动。";
+        $("genkiTimer").textContent = "DONE";
+        $("genkiBarFill").style.width = "100%";
+      }
+    } else {
+      renderGenkiTimer();
+    }
+  }
+
+  // ----- Wire Lobby Zones (Hover + Mobile Tap Preview) -----
+  document.querySelectorAll(".zone-anchor").forEach((anchor) => {
+    const id = anchor.dataset.game;
+    anchor.addEventListener("mouseenter", () => window.OfficeLobby.setHovered(id));
+    anchor.addEventListener("mouseleave", () => window.OfficeLobby.setHovered(null));
+    anchor.addEventListener("focusin", () => window.OfficeLobby.setHovered(id));
+    anchor.addEventListener("focusout", () => window.OfficeLobby.setHovered(null));
+
+    const plaque = anchor.querySelector(".zone-plaque");
+    plaque.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = anchor.classList.contains("open");
+      document.querySelectorAll(".zone-anchor").forEach((z) => z.classList.remove("open"));
+      if (!wasOpen) {
+        anchor.classList.add("open");
+        window.OfficeLobby.setHovered(id);
+      } else {
+        openMatchmaking(id);
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-start-game]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.querySelectorAll(".zone-anchor").forEach((z) => z.classList.remove("open"));
+      openMatchmaking(btn.dataset.startGame);
+    });
+  });
+
+  document.addEventListener("click", () => {
+    if (state.view === "viewLobby") {
+      document.querySelectorAll(".zone-anchor").forEach((z) => z.classList.remove("open"));
+      window.OfficeLobby.setHovered(null);
+    }
+  });
+
+  // ----- Common Controls -----
+  $("btnHome").onclick = () => {
+    stopGame(false);
+    clearInterval(state.genkiTimerId);
+    clearTimeout(state.matchTimerId);
+    wipeTo(() => showView("viewLobby"));
+  };
+  $("btnCancelMatch").onclick = () => {
+    clearTimeout(state.matchTimerId);
+    wipeTo(() => showView("viewLobby"));
+  };
+  $("btnExitArena").onclick = () => stopGame(true);
+  $("btnEnableAndStart").onclick = () => startGame(true);
+  $("btnFallbackStart").onclick = () => startGame(false);
+  $("btnPlayAgain").onclick = () => openMatchmaking(state.gameId);
+  $("btnBackToLobby").onclick = () => wipeTo(() => showView("viewLobby"));
+  $("btnOpenGenki").onclick = openGenkiCooldown;
+  $("btnCloseGenki").onclick = () => {
+    clearInterval(state.genkiTimerId);
+    wipeTo(() => showView("viewLobby"));
+  };
+  $("btnGenkiPrev").onclick = () => loadGenkiStep(state.genkiStep - 1);
+  $("btnGenkiNext").onclick = () => loadGenkiStep(state.genkiStep + 1);
+  $("btnGenkiToggle").onclick = () => {
+    state.genkiPaused = !state.genkiPaused;
+    $("btnGenkiToggle").textContent = state.genkiPaused ? "继续" : "暂停";
+  };
+
+  $("btnCameraStatus").onclick = async () => {
+    window.sfx.unlock();
+    if (camera.active) {
+      camera.stop();
+      showToast("已关闭摄像头");
+    } else {
+      const ok = await camera.start();
+      showToast(ok ? "摄像头已开启（仅本地计算）" : camera.error || "开启失败", 3000);
+    }
+    updateCameraBadge();
+  };
+
+  $("btnMute").onclick = () => {
+    const muted = window.sfx.toggleMute();
+    $("muteIcon").setAttribute("data-pixel-icon", muted ? "mute" : "sound");
+    PA.hydrateIcons($("btnMute"));
+  };
+
+  $("sensitivitySlider").oninput = (e) => camera.setSensitivity(e.target.value);
+
+  $("customFaceInput").onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.customFaceUrl = reader.result;
+      const img = new Image();
+      img.src = reader.result;
+      state.customFaceImg = img;
+      $("matchOppAvatar").innerHTML = `<img src="${reader.result}" style="width:42px;height:42px;border:2px solid #382d32;object-fit:cover;" />`;
+      $("matchOppName").textContent = "自定义老板（本地）";
+      showToast("头像已仅在本地加载，开局会戴在对面玩家脸上！");
+      renderMaskOptions();
+    };
+    reader.readAsDataURL(file);
+  };
+
+  $("btnCopyShare").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(state.shareText);
+      showToast("战绩串已复制！去群里挑衅同事吧");
+    } catch {
+      showToast(state.shareText, 3500);
+    }
+  };
+
+  // Keyboard controls
+  window.addEventListener("keydown", (e) => {
+    if (!state.running) return;
+    if (e.code === "KeyA" && state.gameId === "punch") triggerPunch("left");
+    if (e.code === "KeyD" && state.gameId === "punch") triggerPunch("right");
+    if (e.code === "ArrowLeft" && state.gameId === "blame") triggerBlameSwing("left");
+    if (e.code === "ArrowRight" && state.gameId === "blame") triggerBlameSwing("right");
+    if (e.code === "ArrowUp" && state.gameId === "blame") triggerBlameSwing("top");
+    if (e.code === "Space") {
+      e.preventDefault();
+      state.spaceHeld = true;
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.code === "Space") state.spaceHeld = false;
+  });
+
+  // Boot!
+  PA.hydrateIcons();
+  updateCameraBadge();
+  window.OfficeLobby.init($("officeCanvas"));
+  window.OfficeLobby.start();
+})();
+
+</script>
+</body>
+</html>
