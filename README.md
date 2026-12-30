@@ -9,7 +9,7 @@
 
 ## 3D 工位首页 Demo
 
-游戏源自 [Genki-life/genki-mini-games](https://github.com/Genki-life/genki-mini-games/tree/0bbc86b21de1aad6c5c34e5c323aa592fdb4d111) 的 main 分支。线上首页和 app.js 已与该版本比对。app.js、camera.js、audio.js、pixel-sprites.js、office-lobby.js 和 styles.css 保持原样。
+游戏源自 [Genki-life/genki-play](https://github.com/Genki-life/genki-play/tree/0bbc86b21de1aad6c5c34e5c323aa592fdb4d111) 的 main 分支。线上首页和 app.js 已与该版本比对。app.js、camera.js、audio.js、pixel-sprites.js、office-lobby.js 和 styles.css 保持原样。
 
 可直接用支持 WebGL 2 的 Chrome 打开 index.html，或执行 npm start 后打开 http://localhost:4871/。没有 WebGL 2 时使用原版像素办公室。桌面和竖屏截图见 preview.jpg 和 mobile.jpg。
 
