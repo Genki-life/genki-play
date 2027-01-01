@@ -4,7 +4,7 @@ const path = require('node:path')
 const out = path.join(__dirname, 'dist')
 const files = [
   'index.html', 'logo.svg', 'styles.css', 'pixel-lobby.css', 'fonts/genki-grid.woff2',
-  'audio.js', 'camera.js', 'pixel-sprites.js', 'office-lobby.js', 'pixel-lobby.js', 'app.js'
+  'audio.js', 'camera.js', 'pixel-sprites.js', 'office-lobby.js', 'lobby-api.js', 'pixel-lobby.js', 'app.js'
 ]
 if (process.env.VERCEL_ENV === 'production') {
   throw new Error('This game build is for preview deployments only')

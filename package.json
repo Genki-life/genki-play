@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.cjs",
     "start": "node server.cjs",
-    "build:staging": "node build-staging.cjs"
+    "build:staging": "node build-staging.cjs",
+    "dev:staging": "npm run build:staging && node dev-staging.mjs"
   }
 }

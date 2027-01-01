@@ -212,34 +212,12 @@ function smallScene(i){
  box(69,50,79,13,W,N,2);mug(51,42,2);dot(153,12,4,W);dot(75,22,3,Y)
  }
 }
-const weekly = {
- title: 'Calendar Boxer',
- ranks: [['PaperJam',2480],['PretzelDay',2310],['BeetFarmer',2150],['TobyHR',1980],['TempRyan',1720],['DeskLamp',1610],['Stapler404',1430],['CopyRoom',1280]],
-}
-const archive = [
- {id:'blame', title:'Scope Creep', subtitle:'Per My Last Email', ranks:[['ReplyAll',1960],['PaperJam',1810],['FaxMachine',1705],['DeskLamp',1540],['NoraOps',1360]]},
- {id:'stretch', title:'Slack Green Dot', subtitle:'Stealth Stretch', ranks:[['QuietQuit',1150],['TobyHR',1120],['NoraOps',1040],['CopyRoom',980],['DeskLamp',920]]},
- {id:'calm', title:'Inbox Zero Zen', subtitle:'Touch Grass', ranks:[['BeetFarmer',576],['TempRyan',560],['DeskLamp',544],['ReplyAll',510],['FaxMachine',490]]},
-]
-const ordinal = ['1st', '2nd', '3rd']
-const formatScore = score => score.toLocaleString('en-US')
-const currentBoard = () => showBoard(weekly, false)
+const archive = [{id:'blame',title:'Scope Creep'},{id:'stretch',title:'Slack Green Dot'},{id:'calm',title:'Inbox Zero Zen'}]
 const cursor=surface(24,30)
 c=cursor
 sprite(0,0,'k........./kk......../kwk......./kwwk....../kwwwk...../kwwwwk..../kwwwwwk.../kwwwwwwk../kwwwwwwwk./kwwwwkkkkk/kwkkwk..../kk.kwwk.../k...kwk.../....kwwk../.....kk...',{k:D,w:W},2)
 ui.style.setProperty('--pointer','url('+cursor.canvas.toDataURL()+') 0 0, pointer')
 const translate='日程拳击手：对战16:55会议邀请'
-function showBoard(board, frozen){
- dialog.innerHTML = `
-  <header><div class="dialog-kicker">${frozen?'Archived standings':'Weekly leaderboard'}</div>
-   <h2 id="boardTitle">${board.title}</h2>
-   <p>Demo standings</p>
-  </header>
-  <ol>${board.ranks.map(([name,score])=>`<li><span>${name}</span><strong>${formatScore(score)}</strong></li>`).join('')}</ol>
-  <form method="dialog"><button autofocus>Close board</button></form>`
- dialog.showModal()
-}
-
 ui.innerHTML = `
  <canvas class="office-background" width="768" height="432" aria-hidden="true"></canvas>
  <header class="gp-top">
@@ -249,7 +227,7 @@ ui.innerHTML = `
    <div class="toolbar-actions">
     <button data-zone="camera" aria-label="Camera local only"><span data-art="camera"></span><span id="gpCamera"></span></button>
     <button data-zone="sound" aria-label="Toggle sound"><span data-art="speaker"></span><span id="gpSound"></span></button>
-    <span class="streak"><b>4-Day</b><span class="streak-full"> Streak</span><span class="streak-short" aria-hidden="true"> Run</span></span>
+    <span id="playerIdentity">Guest</span>
    </div>
   </div>
  </header>
@@ -270,10 +248,11 @@ ui.innerHTML = `
    <section class="gp-rank" aria-labelledby="rankingTitle">
     <header class="rank-header">
      <h2 id="rankingTitle"><span data-art="trophy"></span>Weekly Leaderboard</h2>
-     <div class="countdown"><span>Cycle resets in</span><time id="cycleCountdown"></time></div>
+     <div class="countdown"><span>Cycle ends in</span><time id="cycleCountdown"></time></div>
     </header>
-    <ol>${weekly.ranks.slice(0,5).map(([name,score],i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><span data-art="face${i}"></span><span>${name}</span><strong>${formatScore(score)}</strong></li>`).join('')}</ol>
-    <div class="your-rank"><span>Your rank</span><strong>Unranked</strong></div>
+    <ol></ol>
+    <div class="your-rank"><span>Your rank</span><strong>—</strong></div>
+    <button id="refreshLobby">Refresh</button>
     <button data-zone="ranks">Full Board <i></i></button>
    </section>
   </div>
@@ -281,15 +260,8 @@ ui.innerHTML = `
  </div>
  <section class="gp-archive" id="weeklyArchive" aria-labelledby="archiveTitle">
   <div class="gp-wrap">
-   <header class="archive-header"><h2 id="archiveTitle">Weekly Archive</h2><span>Past cycles · Final standings</span></header>
-   <div class="archive-rows">${archive.map((game,i)=>`<article class="archive-row" aria-labelledby="archive-${game.id}">
-    <div class="archive-cover" data-art="game${i}"></div>
-    <div class="archive-name"><span class="archive-tag" title="Leaderboard locked">Locked / Archive</span><h3 id="archive-${game.id}">${game.title}</h3><p>${game.subtitle}</p><button class="practice" data-practice="${game.id}" aria-label="Practice ${game.title}">Practice</button></div>
-    <ol class="archive-top" aria-label="Top three">
-     ${game.ranks.slice(0,3).map(([name,score],pos)=>`<li><span>${ordinal[pos]}</span><b>${name}</b><strong>${formatScore(score)}</strong></li>`).join('')}
-    </ol>
-    <button class="full-board" data-zone="${game.id}" aria-label="Full board for ${game.title}">Full Board <i></i></button>
-   </article>`).join('')}</div>
+   <header class="archive-header"><h2 id="archiveTitle">Weekly Archive</h2><span>Past cycles · Local practice</span></header>
+   <div class="archive-rows">${archive.map((game,i)=>`<div class="archive-cover" data-key="${game.id}" data-art="game${i}"></div>`).join('')}</div>
   </div>
  </section>
  <footer class="gp-bottom"><div class="gp-wrap"><span><span data-art="lock"></span>100% local browser camera detection</span><span>Stretch gently while seated. Stop if you feel pain.</span></div></footer>
@@ -316,7 +288,6 @@ art('trophy',11,12,()=>trophy(0,0))
 art('camera',21,12,()=>{box(0,0,15,12,G,D);poly(G,15,3,21,0,21,12,15,9)})
 art('speaker',16,14,()=>sprite(0,0,'...w..w./..ww...w/wwww...w/wwww...w/wwww...w/..ww...w/...w..w.',{w:C},2))
 art('lock',12,14,()=>sprite(0,0,'..ww../.w..w./.w..w./wwwwww/wwkwww/wwkwww/wwwwww',{w:G,k:N},2))
-weekly.ranks.slice(0,5).forEach((_,i)=>art('face'+i,24,23,()=>head(0,0,1,i%4)))
 archive.forEach((_,i)=>art('game'+i,220,67,()=>smallScene(i)))
 art('compact',190,138,compactHero)
 art('boxer',270,180,()=>at(-238,0,hero))
@@ -515,33 +486,229 @@ titleButton.onpointerleave=titleButton.onblur=hide
 titleButton.onkeydown=e=>{if(e.key==='Escape')hide()}
 lobby.addEventListener('scroll',hide,{passive:true})
 window.addEventListener('resize',hide)
-zone('ranks').onclick=currentBoard
-for (const game of archive) {
- zone(game.id).onclick = () => showBoard(game, true)
- const practice = ui.querySelector(`[data-practice="${game.id}"]`)
- practice.onclick = () => startGame(game.id)
-}
 zone('sound').onclick=()=>{$('btnMute').click();sync()}
 zone('camera').onclick=()=>$('btnCameraStatus').click()
 function startGame(id){
  hide()
  document.querySelector(`[data-start-game="${id}"]`).click()
 }
-zone('punch').onclick = () => startGame('punch')
-function updateCountdown(){
- const now = new Date()
- const reset = new Date(now)
- reset.setHours(0,0,0,0)
- reset.setDate(now.getDate() + ((8 - now.getDay()) % 7 || 7))
- const minutes = Math.floor((reset - now) / 60000)
- const days = Math.floor(minutes / 1440)
- const hours = Math.floor(minutes / 60) % 24
- const countdown = $('cycleCountdown')
- countdown.textContent = `${days}d ${String(hours).padStart(2,'0')}h ${String(minutes%60).padStart(2,'0')}m`
- countdown.dateTime = reset.toISOString()
+// Test IDs map to the existing local engines. Never select an engine by list position.
+const engines=new Map(['punch','blame','stretch','calm'].map((key,i)=>[
+ '01940000-0000-7000-8000-00000000010'+(i+1),key
+]))
+const labels=new Map([['punch','Calendar Boxer'],...archive.map(game=>[game.id,game.title])])
+const api=window.LobbyAPI
+const find=selector=>ui.querySelector(selector)
+const rows=find('.archive-rows'),side=find('.gp-rank ol'),me=find('.your-rank strong')
+const play=zone('punch'),boardButton=zone('ranks'),retry=$('refreshLobby')
+const artBank=new Map([...ui.querySelectorAll('.archive-cover')].map(node=>[node.dataset.key,node]))
+const formatScore=n=>n.toLocaleString('en-US')
+let deadline=0,loading=false,currentPeriod=null,board=null,epoch=0,expired=false
+function element(tag,value,cls){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(value!=null)node.textContent=value
+ return node
 }
-updateCountdown()
-setInterval(updateCountdown, 10000)
+function avatar(path){
+ const img=element('img',null,'player-icon')
+ img.alt=''
+ img.src=/^\/assets\/avatars\/(default|(?:panda|otter)\/0[12])\.svg$/.test(path)?path:'/assets/avatars/default.svg'
+ img.onerror=()=>{img.replaceWith(element('span','◆','player-icon'))}
+ return img
+}
+function artFor(key){
+ const original=artBank.get(key)?.querySelector('canvas')||find('[data-art=boxer] canvas')
+ const canvas=original.cloneNode()
+ canvas.getContext('2d').drawImage(original,0,0)
+ return canvas
+}
+function renderRows(items){
+ side.replaceChildren()
+ if(!items.length)side.append(element('li','No scores yet','rank-notice'))
+ for(const item of items.slice(0,5)){
+  const li=element('li')
+  li.append(element('b',item.rank),avatar(item.avatar_url),element('span',item.nickname),element('strong',formatScore(item.score)))
+  side.append(li)
+ }
+}
+function showBoard(){
+ if(!board)return
+ const data=board
+ const list=element('ol'),more=element('button','Load more'),close=element('button','Close board')
+ const message=element('p',data.state)
+ function append(items){
+  for(const r of items){
+   const li=element('li')
+   li.value=r.rank
+   li.append(element('span',r.nickname),element('strong',formatScore(r.score)))
+   list.append(li)
+  }
+  more.hidden=!data.next_cursor
+ }
+ append(data.items)
+ more.onclick=async()=>{
+  more.disabled=true
+  try{
+   const page=await api.board(data.period_id,data.next_cursor)
+   if(board!==data||!more.isConnected||!dialog.open)return
+   data.items.push(...page.items)
+   data.next_cursor=page.next_cursor
+   data.state=page.state
+   append(page.items)
+   message.textContent=page.state
+  }catch{message.textContent='Page unavailable. Try again.'}
+  finally{more.disabled=false}
+ }
+ close.onclick=()=>dialog.close()
+ dialog.replaceChildren(element('h2','Weekly leaderboard'),message,list,more,close)
+ dialog.firstChild.id='boardTitle'
+ dialog.showModal()
+}
+boardButton.onclick=showBoard
+function setFeatured(game,offline=false){
+ const key=game&&engines.get(game.game_id)
+ const enabled=!!key&&game.playable
+ const boxer=key==='punch'
+ find('.weekly-tag').replaceChildren(element('i'),offline?'Local practice':'Weekly trending')
+ titleButton.replaceChildren()
+ if(boxer){
+  const second=element('span','Boxer')
+  second.append(element('span',':','title-colon'))
+  titleButton.append(element('span','Calendar'),second,element('small','Fight the 4:55 PM Invite'))
+ }else{
+  titleButton.append(element('span',labels.get(key)||game?.title||'No weekly game'))
+ }
+ tip.textContent=boxer?translate:game?.title||'本周暂无游戏'
+ const scene=find('.hero-scene')
+ scene.classList.toggle('alternate',!boxer)
+ scene.querySelector('.alt-art')?.remove()
+ if(key&&!boxer){
+  const alt=element('div',null,'alt-art')
+  alt.append(artFor(key))
+  scene.append(alt)
+ }
+ find('.motion-toggle').hidden=!boxer
+ titleButton.disabled=play.disabled=!enabled
+ play.replaceChildren(element('i'),enabled?'Play now ':'Unavailable')
+ if(enabled)play.append(element('small',key==='calm'?'(36s)':'(35s)'))
+ find('.input-note').textContent=!game?'Check back soon':!key?'Game not installed':
+  !enabled?'Game unavailable':game.can_rank?'Camera eligible · Scores not submitted':'Practice only · No ranking'
+ play.onclick=()=>{if(enabled)startGame(key)}
+}
+function archiveRow(game){
+ const key=engines.get(game.game_id)
+ const row=element('article',null,'archive-row')
+ const cover=element('div',null,'archive-cover')
+ if(key)cover.append(artFor(key))
+ const name=element('div',null,'archive-name')
+ name.append(element('span','Locked / Archive','archive-tag'),element('h3',labels.get(key)||game.title))
+ const button=element('button',key?'Practice':'Not installed','full-board')
+ button.dataset.practice=key||''
+ button.title=game.title
+ button.disabled=!key||!game.playable
+ if(key&&!game.playable)button.textContent='Unavailable'
+ button.onclick=()=>startGame(key)
+ row.append(cover,name,element('p','Local practice · No ranking','archive-top'),button)
+ return row
+}
+async function details(item){
+ try{return await api.game(item)}
+ catch{return {...item,playable:false,can_rank:false}}
+}
+async function addArchive(page,offset,version){
+ const games=await Promise.all(page.history.map(details))
+ if(version!==epoch)return
+ rows.append(...games.map(archiveRow))
+ if(!rows.children.length)rows.append(element('p','No past games yet.'))
+ if(games.length===20){
+  const next=element('button','More games','full-board')
+  next.onclick=async()=>{
+   next.disabled=true
+   try{
+    const page=await api.catalog(offset+20)
+    if(version!==epoch)return
+    if(page.featured?.period_id!==currentPeriod||page.maintenance)return refresh()
+    next.remove()
+    await addArchive(page,offset+20,version)
+   }catch{next.disabled=false;next.textContent='Retry'}
+  }
+  rows.append(next)
+ }
+}
+function countdown(){
+ const time=$('cycleCountdown')
+ if(!deadline){time.textContent='—';time.removeAttribute('datetime');return}
+ const remaining=deadline-Date.now()
+ time.dateTime=new Date(deadline).toISOString()
+ const min=Math.ceil(remaining/60000)
+ time.textContent=remaining<=0?'Closed':Math.floor(min/1440)+'d '+Math.floor(min/60)%24+'h '+min%60+'m'
+ if(remaining<=0&&!loading&&!expired){expired=true;refresh()}
+}
+async function refresh(){
+ if(loading)return
+ loading=true
+ const version=++epoch
+ retry.disabled=boardButton.disabled=play.disabled=titleButton.disabled=true
+ retry.textContent='Loading…'
+ currentPeriod=deadline=board=null
+ countdown()
+ side.replaceChildren(element('li','Loading…','rank-notice'))
+ me.textContent='—'
+ rows.replaceChildren()
+ const identity=$('playerIdentity')
+ identity.textContent='Guest'
+ const init=api.init().then(guest=>{
+  identity.replaceChildren(avatar(guest.avatar_url),element('span',guest.nickname||'Guest'))
+  return guest
+ }).catch(()=>null)
+ try{
+  const page=await api.catalog()
+  const game=page.featured&&!page.maintenance?await details(page.featured):null
+  if(game?.end_at && Date.parse(game.end_at)<=Date.now())game.can_rank=false
+  setFeatured(game)
+  if(page.maintenance){
+   side.replaceChildren(element('li','Maintenance','rank-notice'))
+   rows.append(element('p','Games are under maintenance.'))
+   return
+  }
+  currentPeriod=game?.period_id
+  deadline=Date.parse(game?.end_at)||0
+  expired=deadline<=Date.now()
+  countdown()
+  const history=addArchive(page,0,version).catch(()=>rows.replaceChildren(element('p','Archive unavailable')))
+  if(currentPeriod){
+   const standings=api.board(currentPeriod).then(data=>{
+    board=data
+    renderRows(data.items)
+    boardButton.disabled=false
+    if(data.state!=='open')find('.input-note').textContent='Board '+data.state+' · Local practice'
+   }).catch(()=>side.replaceChildren(element('li','Board unavailable','rank-notice')))
+   const personal=init.then(guest=>{
+    if(!guest)throw Error('Guest unavailable')
+    return api.mine(currentPeriod)
+   }).then(data=>{
+    me.textContent=data.rank===null?'Unranked':'#'+data.rank+' · '+formatScore(data.best_score)
+   }).catch(()=>{me.textContent='Unavailable'})
+   await Promise.all([standings,personal])
+  }else{
+   side.replaceChildren(element('li','No active board','rank-notice'))
+  }
+  await history
+ }catch{
+  setFeatured({game_id:[...engines.keys()][0],playable:true},true)
+  side.replaceChildren(element('li','Offline · Local practice only','rank-notice'))
+  rows.replaceChildren(...[...engines.keys()].slice(1).map((game_id,i)=>archiveRow({game_id,title:archive[i].title,playable:true})))
+ }finally{
+  await init
+  loading=false
+  retry.disabled=false
+  retry.textContent='Refresh'
+ }
+}
+retry.onclick=refresh
+refresh()
+setInterval(countdown,10000)
 titleButton.onclick=e=>{
  if(e.pointerType==='touch')hintAtTitle()
  else zone('punch').click()
