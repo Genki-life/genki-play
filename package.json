@@ -5,6 +5,7 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "start": "node server.cjs"
+    "start": "node server.cjs",
+    "build:staging": "node build-staging.cjs"
   }
 }
