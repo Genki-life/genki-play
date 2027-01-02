@@ -247,7 +247,7 @@ ui.innerHTML = `
    </section>
    <section class="gp-rank" aria-labelledby="rankingTitle">
     <header class="rank-header">
-     <h2 id="rankingTitle"><span data-art="trophy"></span>Weekly Leaderboard</h2>
+     <h2 id="rankingTitle"><span data-art="trophy"></span>Leaderboard</h2>
      <div class="countdown"><span>Cycle ends in</span><time id="cycleCountdown"></time></div>
     </header>
     <ol></ol>
@@ -260,7 +260,7 @@ ui.innerHTML = `
  </div>
  <section class="gp-archive" id="weeklyArchive" aria-labelledby="archiveTitle">
   <div class="gp-wrap">
-   <header class="archive-header"><h2 id="archiveTitle">Weekly Archive</h2><span>Past cycles · Practice</span></header>
+   <header class="archive-header"><h2 id="archiveTitle">Weekly Archive</h2><span>Practice only · No new scores</span></header>
    <div class="archive-rows">${archive.map((game,i)=>`<div class="archive-cover" data-key="${game.id}" data-art="game${i}"></div>`).join('')}</div>
   </div>
  </section>
@@ -504,7 +504,7 @@ const rows=find('.archive-rows'),side=find('.gp-rank ol'),me=find('.your-rank st
 const play=zone('punch'),boardButton=zone('ranks'),retry=$('refreshLobby')
 const artBank=new Map([...ui.querySelectorAll('.archive-cover')].map(node=>[node.dataset.key,node]))
 const formatScore=n=>n.toLocaleString('en-US')
-let deadline=0,loading=false,currentPeriod=null,board=null,epoch=0,expired=false
+let deadline=0,loading=false,currentPeriod=null,board=null,epoch=0,expired=false,guestReady
 function element(tag,value,cls){
  const node=document.createElement(tag)
  if(cls)node.className=cls
@@ -533,11 +533,15 @@ function renderRows(items){
   side.append(li)
  }
 }
-function showBoard(){
- if(!board)return
- const data=board
+function rankText(data){
+ return data.rank===null?'Unranked':'#'+data.rank+' · '+formatScore(data.best_score)
+}
+function showBoard(data,title,archived=false){
+ const version=epoch
  const list=element('ol'),more=element('button','Load more'),close=element('button','Close board')
- const message=element('p',data.state)
+ const message=element('p',data.items.length?data.state:'No scores yet')
+ const personal=element('p','Your rank · '+(archived?'Loading…':me.textContent),'board-personal')
+ const label=element('div',archived?'Archive · All-time scores':'Leaderboard','dialog-kicker')
  function append(items){
   for(const r of items){
    const li=element('li')
@@ -552,7 +556,7 @@ function showBoard(){
   more.disabled=true
   try{
    const page=await api.board(data.period_id,data.next_cursor)
-   if(board!==data||!more.isConnected||!dialog.open)return
+   if(version!==epoch||!more.isConnected||!dialog.open)return
    data.items.push(...page.items)
    data.next_cursor=page.next_cursor
    data.state=page.state
@@ -562,11 +566,16 @@ function showBoard(){
   finally{more.disabled=false}
  }
  close.onclick=()=>dialog.close()
- dialog.replaceChildren(element('h2','Weekly leaderboard'),message,list,more,close)
- dialog.firstChild.id='boardTitle'
+ dialog.replaceChildren(label,element('h2',title),message,personal,list,more,close)
+ dialog.querySelector('h2').id='boardTitle'
  dialog.showModal()
+ if(archived){
+  guestReady.then(()=>api.mine(data.period_id)).then(result=>{
+   personal.textContent='Your rank · '+rankText(result)
+  }).catch(()=>{personal.textContent='Your rank · Unavailable'})
+ }
 }
-boardButton.onclick=showBoard
+boardButton.onclick=()=>{if(board)showBoard(board,find('#rankingTitle').textContent)}
 function setFeatured(game,offline=false){
  const key=game&&engines.get(game.game_id)
  const enabled=!!key&&game.playable
@@ -599,30 +608,66 @@ function setFeatured(game,offline=false){
 }
 function archiveRow(game){
  const key=engines.get(game.game_id)
+ const title=labels.get(key)||game.title
  const row=element('article',null,'archive-row')
  const cover=element('div',null,'archive-cover')
  if(key)cover.append(artFor(key))
  const name=element('div',null,'archive-name')
- name.append(element('span','Locked / Archive','archive-tag'),element('h3',labels.get(key)||game.title))
- const button=element('button',key?'Practice':'Not installed','full-board')
- button.dataset.practice=key||''
- button.title=game.title
- button.disabled=!key||!game.playable
- if(key&&!game.playable)button.textContent='Unavailable'
- button.onclick=()=>startGame(key)
- row.append(cover,name,element('p','Practice · No ranking','archive-top'),button)
+ const practice=element('button',key?'Practice':'Not installed','practice')
+ practice.dataset.practice=key||''
+ practice.title=game.title
+ practice.disabled=!key||!game.playable
+ if(key&&!game.playable)practice.textContent='Unavailable'
+ practice.onclick=()=>startGame(key)
+ name.append(element('span','Locked / Archive','archive-tag'),element('h3',title),practice)
+ const preview=element('div',null,'archive-top')
+ const full=element('button','Full board','full-board')
+ full.setAttribute('aria-label','Full board for '+title)
+ row.append(cover,name,preview,full)
+ // A historical operating period is not a board key on 2.1 servers.
+ const id=api.boardId(game,true)
+ if(!id){
+  preview.textContent='Practice only · Board unavailable'
+  full.disabled=true
+  return row
+ }
+ async function load(){
+  full.disabled=true
+  preview.textContent='Loading scores…'
+  try{
+   const data=await api.board(id,null,3)
+   if(!['finalizing','frozen'].includes(data.state))throw Error('Archive changed')
+   const top=element('ol')
+   top.setAttribute('aria-label','Top three scores')
+   for(const r of data.items){
+    const li=element('li')
+    li.append(element('span','#'+r.rank),element('strong',formatScore(r.score)),element('b',r.nickname))
+    top.append(li)
+   }
+   preview.replaceChildren(data.items.length?top:element('span','No scores yet'))
+   full.textContent='Full board'
+   full.setAttribute('aria-label','Full board for '+title)
+   full.onclick=()=>showBoard(data,title,true)
+  }catch{
+   preview.textContent='Scores unavailable'
+   full.textContent='Retry'
+   full.setAttribute('aria-label','Retry board for '+title)
+   full.onclick=load
+  }finally{full.disabled=false}
+ }
+ load()
  return row
 }
-async function details(item){
+async function details(item,version){
  try{
   const detail=await api.game(item)
-  if(engines.has(detail.game_id))installed.set(engines.get(detail.game_id),detail)
+  if(version===epoch&&engines.has(detail.game_id))installed.set(engines.get(detail.game_id),detail)
   return detail
  }
  catch{return {...item,playable:false,can_rank:false}}
 }
 async function addArchive(page,offset,version){
- const games=await Promise.all(page.history.map(details))
+ const games=await Promise.all(page.history.map(item=>details(item,version)))
  if(version!==epoch)return
  rows.append(...games.map(archiveRow))
  if(!rows.children.length)rows.append(element('p','No past games yet.'))
@@ -652,25 +697,27 @@ function countdown(){
 }
 async function refresh(){
  if(loading)return
+ if(dialog.open&&dialog.querySelector('.board-personal'))dialog.close()
  loading=true
  installed.clear()
  const version=++epoch
  retry.disabled=boardButton.disabled=play.disabled=titleButton.disabled=true
  retry.textContent='Loading…'
  currentPeriod=deadline=board=null
+ find('#rankingTitle').lastChild.textContent='Leaderboard'
  countdown()
  side.replaceChildren(element('li','Loading…','rank-notice'))
  me.textContent='—'
  rows.replaceChildren()
  const identity=$('playerIdentity')
  identity.textContent='Guest'
- const init=api.init().then(guest=>{
+ guestReady=api.init().then(guest=>{
   identity.replaceChildren(avatar(guest.avatar_url),element('span',guest.nickname||'Guest'))
   return guest
  }).catch(()=>null)
  try{
   const page=await api.catalog()
-  const game=page.featured&&!page.maintenance?await details(page.featured):null
+  const game=page.featured&&!page.maintenance?await details(page.featured,version):null
   if(game?.end_at && Date.parse(game.end_at)<=Date.now())game.can_rank=false
   setFeatured(game)
   if(page.maintenance){
@@ -683,20 +730,22 @@ async function refresh(){
   expired=deadline<=Date.now()
   countdown()
   const history=addArchive(page,0,version).catch(()=>rows.replaceChildren(element('p','Archive unavailable')))
-  if(currentPeriod){
-   const standings=api.board(currentPeriod).then(data=>{
+  const boardId=api.boardId(game)
+  find('#rankingTitle').lastChild.textContent=game?.board_period_id?'All-time leaderboard':'Weekly leaderboard'
+  if(boardId){
+   const standings=api.board(boardId).then(data=>{
     board=data
     renderRows(data.items)
-    boardButton.disabled=false
     if(data.state!=='open')find('.input-note').textContent='Board '+data.state+' · Local practice'
    }).catch(()=>side.replaceChildren(element('li','Board unavailable','rank-notice')))
-   const personal=init.then(guest=>{
+   const personal=guestReady.then(guest=>{
     if(!guest)throw Error('Guest unavailable')
-    return api.mine(currentPeriod)
+    return api.mine(boardId)
    }).then(data=>{
-    me.textContent=data.rank===null?'Unranked':'#'+data.rank+' · '+formatScore(data.best_score)
+    me.textContent=rankText(data)
    }).catch(()=>{me.textContent='Unavailable'})
    await Promise.all([standings,personal])
+   boardButton.disabled=!board
   }else{
    side.replaceChildren(element('li','No active board','rank-notice'))
   }
@@ -706,7 +755,7 @@ async function refresh(){
   side.replaceChildren(element('li','Offline · Local practice only','rank-notice'))
   rows.replaceChildren(...[...engines.keys()].slice(1).map((game_id,i)=>archiveRow({game_id,title:archive[i].title,playable:true})))
  }finally{
-  await init
+  await guestReady
   loading=false
   retry.disabled=false
   retry.textContent='Refresh'

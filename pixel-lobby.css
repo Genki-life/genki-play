@@ -351,7 +351,8 @@ body:has(#viewLobby.arcade.active) .topbar,
 #officeUI .practice { margin-top: 5px; color: #cedbd0; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
 #officeUI .practice:hover { color: white; }
 
-.archive-top { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.archive-top { color:var(--muted); font-size:12px; min-width:0; }
+.archive-top ol { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
 .archive-top li {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -366,7 +367,11 @@ body:has(#viewLobby.arcade.active) .topbar,
 }
 .archive-top li span { color: #496052; }
 .archive-top li b { grid-column: 1/-1; grid-row: 2; font-weight: normal; overflow-wrap: anywhere; }
-.archive-top li strong { font-weight: normal; }
+.archive-top li strong { font-weight: normal; overflow-wrap:anywhere; }
+.archive-top li { min-width:0; color:var(--ink); }
+#boardDialog .board-personal { margin:12px 0; padding:8px; color:var(--manila); background:var(--panel); }
+#boardDialog li { display:list-item; list-style:decimal; }
+#boardDialog li strong { margin-left:8px; }
 #officeUI .full-board { font-size: clamp(12px, 1.02vw, 14px); }
 
 .gp-bottom { background: var(--panel); color: var(--muted); font-size: 12px; }
@@ -512,7 +517,7 @@ body:has(#viewLobby.arcade.active) .topbar,
 #officeUI button:disabled { opacity:.65; cursor:default; }
 #officeUI .hero-scene.alternate [data-art] { display:none; }
 #officeUI .hero-scene .alt-art canvas { height:auto; }
-.archive-row p.archive-top { display:block; color:var(--muted); font-size:13px; }
+
 .gp-copy h1,.input-note,.archive-name,#boardDialog li { overflow-wrap:anywhere; }
 #boardDialog button[hidden] { display:none; }
 #boardDialog button { margin:4px; }
@@ -522,3 +527,9 @@ body:has(#viewLobby.arcade.active) .topbar,
 .pk-opponent strong { margin-left:auto; }
 #boardDialog .pk-opponent + p { margin-bottom:16px; }
 #shareFallback { width:90%; font:14px monospace; }
+@media(max-width:480px){
+  .archive-top ol { grid-template-columns:1fr; }
+  .archive-top li { grid-template-columns:28px 1fr auto; font-size:12px; }
+  .archive-top li b { grid-column:2; grid-row:1; }
+  .archive-top li strong { grid-column:3; grid-row:1; }
+}

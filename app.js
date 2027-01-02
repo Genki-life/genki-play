@@ -409,7 +409,7 @@
         }
         const game = window.OfficeLobby.game?.(gameId);
         $("gateHint").textContent = !game ? "本地练习 · 不提交成绩" : (challenge ? challenge.target.can_rank : game.can_rank)
-          ? "全程摄像头可参与周榜，键鼠或混合操作仅供练习" : "练习模式 · 不计入周榜";
+          ? "全程摄像头可参与排名，键鼠或混合操作仅供练习" : "练习模式 · 不计榜";
         $("btnEnableAndStart").textContent = camera.active ? "直接开始体感对局 →" : "开启摄像头开玩";
       }, 780);
     });
@@ -481,7 +481,7 @@
       if (!result || result.score !== payload.score || typeof result.is_ranked !== "boolean") throw Error("Unknown result");
       remember(null);
       let text = result.is_ranked
-        ? `周榜第 ${result.current_rank} 名 · 个人最佳 ${result.best_score} 分`
+        ? `游戏榜第 ${result.current_rank} 名 · 个人最佳 ${result.best_score} 分`
         : `练习成绩已保存 · ${result.score} 分 · 不计榜`;
       if (round?.server?.session_id === id) {
         round.confirmed = true;

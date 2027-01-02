@@ -40,18 +40,25 @@ window.LobbyAPI=(()=>{
   check(data.game_id===item.game_id && data.version_id===item.version_id &&
     data.period_id===item.period_id && typeof data.playable==='boolean' &&
     typeof data.can_rank==='boolean' && typeof data.title==='string')
-  return data
+  if(data.board_period_id && item.board_period_id)check(data.board_period_id===item.board_period_id)
+  return {...data,board_period_id:data.board_period_id??item.board_period_id}
  }
- async function board(period,cursor=null){
+ function boardId(game,archived=false){
+  const id=game?.board_period_id??(archived?null:game?.period_id)
+  return uuid.test(id)?id:null
+ }
+ async function board(period,cursor=null,limit=20){
+  check(Number.isInteger(limit)&&limit>0&&limit<=100)
   check(uuid.test(period) && (cursor===null||/^[\w-]+$/.test(cursor)))
-  const data=await call('leaderboards/'+period+'?limit=20'+(cursor?'&cursor='+cursor:''))
+  const data=await call('leaderboards/'+period+'?limit='+limit+(cursor?'&cursor='+cursor:''))
   check(data.period_id===period && Array.isArray(data.items) &&
    ['open','paused','finalizing','frozen'].includes(data.state) &&
-   data.items.every(row=>typeof row.nickname==='string'&&Number.isSafeInteger(row.score)&&Number.isSafeInteger(row.rank)))
+   data.items.length<=limit && (data.next_cursor===null||typeof data.next_cursor==='string'&&/^[\w-]+$/.test(data.next_cursor)) &&
+   data.items.every(row=>row.rank>0&&typeof row.nickname==='string'&&Number.isSafeInteger(row.score)&&Number.isSafeInteger(row.rank)))
   return data
  }
  async function mine(period){
-  check(uuid.test(period)&&guest?.period_id===period)
+  check(uuid.test(period)&&guest?.csrf_token)
   const data=await call('leaderboards/'+period+'/me')
   check(data.period_id===period && ((data.rank===null&&data.best_score===null)||
     (Number.isSafeInteger(data.rank)&&Number.isSafeInteger(data.best_score))))
@@ -87,5 +94,5 @@ window.LobbyAPI=(()=>{
   check(uuid.test(data.game_id)&&Number.isSafeInteger(data.score)&&typeof data.can_challenge==='boolean')
   return data
  }
- return {init,catalog,game,board,mine,start,query,settle,share,target,ready:()=>!!guest}
+ return {init,catalog,game,boardId,board,mine,start,query,settle,share,target,ready:()=>!!guest}
 })()
