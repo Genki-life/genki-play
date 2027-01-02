@@ -348,7 +348,14 @@
   }
 
   // ----- Matchmaking -----
-  function openMatchmaking(gameId) {
+  let challenge = null, shuffle;
+  document.addEventListener("challenge", e => {
+    if (state.view === "viewLobby") openMatchmaking(e.detail.key, e.detail);
+  });
+  function openMatchmaking(gameId, invitation = null) {
+    if (pending && window.OfficeLobby.game?.(gameId)) { reconcile(); showToast("正在核对上局成绩，请稍后再试"); return; }
+    cancelStart();
+    challenge = invitation;
     window.sfx.unlock();
     state.gameId = gameId;
     const cfg = GAMES[gameId];
@@ -365,11 +372,12 @@
       $("cameraGate").classList.add("hidden");
 
       clearTimeout(state.matchTimerId);
-      const chosen = OPPONENTS[Math.floor(Math.random() * OPPONENTS.length)];
+      const chosen = challenge ? {name: challenge.target.nickname || "游客", emoji:"VS", tag:"好友挑战"} : OPPONENTS[Math.floor(Math.random() * OPPONENTS.length)];
       state.opponent = chosen;
 
       let ticks = 0;
-      const shuffle = setInterval(() => {
+      clearInterval(shuffle);
+      shuffle = challenge ? null : setInterval(() => {
         const r = OPPONENTS[ticks % OPPONENTS.length];
         $("matchOppAvatar").textContent = r.emoji;
         $("matchOppName").textContent = r.name;
@@ -391,9 +399,17 @@
           $("maskPicker").classList.remove("hidden");
         }
         $("cameraGate").classList.remove("hidden");
-        $("gateHint").textContent = camera.active
-          ? "摄像头已就绪！点击直接开玩"
-          : "建议开启摄像头体验体感操作（画面仅本地处理）";
+        if (challenge) {
+          const target = challenge.target;
+          $("matchSub").textContent = "与好友已完成的成绩比拼";
+          $("matchTitle").textContent = "好友挑战 · " + cfg.title;
+          $("matchOppName").textContent = target.nickname || "游客";
+          $("matchOppTag").textContent = target.can_compare ? "目标 " + target.score + " 分" : "新版练习 · 不比较";
+          $("matchOppAvatar").textContent = "VS";
+        }
+        const game = window.OfficeLobby.game?.(gameId);
+        $("gateHint").textContent = !game ? "本地练习 · 不提交成绩" : (challenge ? challenge.target.can_rank : game.can_rank)
+          ? "全程摄像头可参与周榜，键鼠或混合操作仅供练习" : "练习模式 · 不计入周榜";
         $("btnEnableAndStart").textContent = camera.active ? "直接开始体感对局 →" : "开启摄像头开玩";
       }, 780);
     });
@@ -411,7 +427,7 @@
         state.customFaceImg = null;
         state.selectedMask = m;
         $("matchOppAvatar").textContent = m.emoji;
-        $("matchOppName").textContent = m.label;
+        if (!challenge) $("matchOppName").textContent = m.label;
         renderMaskOptions();
       };
       box.appendChild(btn);
@@ -419,19 +435,165 @@
   }
 
   // ----- Start / Stop Game -----
+  // One outstanding result per tab. Retrying always queries before re-sending.
+  const api = window.LobbyAPI;
+  const pendingKey = "gp.pending-settlement.v1";
+  let round, opening, ticket, settling, generation = 0, pending;
+  try {
+    if (api) pending = JSON.parse(sessionStorage.getItem(pendingKey));
+    if (!pending?.id || !Array.isArray(pending.payload?.events)) pending = null;
+  } catch {}
+  function remember(value) {
+    pending = value;
+    try {
+      if (value) sessionStorage.setItem(pendingKey, JSON.stringify(value));
+      else sessionStorage.removeItem(pendingKey);
+    } catch {} // Private storage may be unavailable. In-tab retries still work.
+  }
+  function resultNotice(text, retry = false) {
+    if (state.view === "viewResult" && round?.server) {
+      $("resultSub").textContent = text;
+      $("retrySettlement")?.classList.toggle("hidden", !retry);
+    } else showToast(text, 3600);
+  }
+  async function reconcile(first = false) {
+    if (!pending || settling || !api) return;
+    const { id, payload } = pending;
+    settling = true;
+    try {
+      let result;
+      if (first) {
+        try { result = await api.settle(id, payload); }
+        catch (e) {
+          if (e.status && e.status < 500 && e.status !== 409) throw e;
+        }
+      }
+      if (!result) {
+        const saved = await api.query(id);
+        if (saved.status === "expired") {
+          remember(null);
+          resultNotice("本局已过期，未保存成绩");
+          return;
+        }
+        if (saved.status === "settled") result = saved.result;
+        else if (!first) result = await api.settle(id, payload);
+      }
+      if (!result || result.score !== payload.score || typeof result.is_ranked !== "boolean") throw Error("Unknown result");
+      remember(null);
+      let text = result.is_ranked
+        ? `周榜第 ${result.current_rank} 名 · 个人最佳 ${result.best_score} 分`
+        : `练习成绩已保存 · ${result.score} 分 · 不计榜`;
+      if (round?.server?.session_id === id) {
+        round.confirmed = true;
+        $("btnCopyShare").disabled = false;
+        if (round.target) {
+          const diff = result.score - round.target.score;
+          const won = round.target.direction === "higher" ? diff > 0 : diff < 0;
+          const verdict = !result.can_compare ? "本局不比较" : !diff ? "平手" : won ? "挑战成功" : "未超越";
+          text = verdict + " · " + text;
+        }
+      }
+      resultNotice(text);
+      if (result.is_ranked) window.OfficeLobby.refresh();
+    } catch (e) {
+      if ([400,403,404,410,422].includes(e.status)) {
+        remember(null);
+        resultNotice("本局未获确认，请返回大厅刷新");
+      } else {
+        resultNotice("结算待确认，请核对上局成绩", true);
+      }
+    } finally { settling = false; }
+  }
+  if ($("retrySettlement")) $("retrySettlement").onclick = () => reconcile();
+  function cancelStart() {
+    generation++;
+    ticket = null;
+    opening = false;
+    $("btnEnableAndStart").disabled = $("btnFallbackStart").disabled = false;
+  }
   async function startGame(useCamera) {
-    window.sfx.unlock();
-    if (useCamera && !camera.active) {
-      $("btnEnableAndStart").textContent = "请求摄像头权限中…";
-      const ok = await camera.start();
+    if (opening || state.running || state.view !== "viewMatch") return;
+    if (pending && window.OfficeLobby.game?.(state.gameId)) {
+      await reconcile();
+      $("gateHint").textContent = pending ? "上局待确认，请检查网络后重试" : "已核对上局，请重新选择模式";
+      return;
+    }
+    const attempt = ++generation;
+    opening = true;
+    $("btnEnableAndStart").disabled = $("btnFallbackStart").disabled = true;
+    try {
+      window.sfx.unlock();
+      if (!useCamera && camera.active) camera.stop();
+      if (useCamera && !camera.active) {
+        $("gateHint").textContent = "请求摄像头权限中…";
+        if (!await camera.start()) showToast("摄像头不可用，切换为键鼠练习");
+      }
+      if (attempt !== generation) {
+        if (!opening && !state.running) camera.stop();
+        return;
+      }
       updateCameraBadge();
-      if (!ok) {
-        showToast(camera.error || "未能开启摄像头，已切换键鼠模式", 3200);
+      const cfg = GAMES[state.gameId];
+      const detail = window.OfficeLobby.game?.(cfg.id);
+      const input = camera.active ? "camera" : "keyboard";
+      let server = null;
+      if (detail) {
+        if (!api.ready()) {
+          $("gateHint").textContent = "游客会话不可用，请返回大厅刷新";
+          return;
+        }
+        if (ticket && ticket.mode !== input) {
+          $("gateHint").textContent = "请使用上次的输入模式重试，或返回大厅";
+          return;
+        }
+        const replay = !!ticket;
+        ticket ??= {key:crypto.randomUUID(),mode:input};
+        $("gateHint").textContent = "正在确认开局…";
+        server = await api.start(detail.game_id, input, ticket.key, challenge?.refer);
+        if (attempt !== generation) return;
+        if (replay) {
+          const saved = await api.query(server.session_id);
+          if (attempt !== generation) return;
+          if (saved.status !== "playing") {
+            ticket = null;
+            $("gateHint").textContent = saved.status === "expired" ? "上局已过期，请重新开始" : "上局已结算：" + saved.result.score + " 分";
+            return;
+          }
+        }
+        if (server.version_id !== detail.version_id || server.scoring_rule_version !== cfg.id+"-v1" ||
+            server.duration_ms !== cfg.duration*1000 || server.unit !== "points" || server.direction !== "higher" ||
+            (server.can_rank && server.period_id !== detail.period_id)) {
+          $("gateHint").textContent = "版本或规则有更新，请返回大厅刷新";
+          return;
+        }
+      }
+      ticket = null;
+      round = {server, input, target:challenge?.target, score:new RoundScore(cfg.id)};
+      beginArena();
+    } catch (e) {
+      if (attempt !== generation) return;
+      const rejected = e.status && e.status < 500;
+      if (rejected) ticket = null;
+      $("gateHint").textContent = rejected ? "开局未通过，请返回大厅刷新" : "开局待确认，点击原按钮重试";
+    } finally {
+      if (attempt === generation) {
+        opening = false;
+        $("btnEnableAndStart").disabled = $("btnFallbackStart").disabled = false;
       }
     }
+  }
 
+  function beginArena() {
     const cfg = GAMES[state.gameId];
     state.running = true;
+    state.spaceHeld = false;
+    if (round.input === "camera") {
+      const current = round;
+      const track = camera.stream?.getVideoTracks()[0];
+      const interrupt = () => { if (round === current) markManual("mixed"); };
+      track?.addEventListener("ended", interrupt, {once:true});
+      track?.addEventListener("mute", interrupt, {once:true});
+    }
     state.timeLeft = cfg.duration;
     state.elapsed = 0;
     state.score = 0;
@@ -467,7 +629,7 @@
     $("oppMeterLabel").textContent = cfg.oppMeterLabel;
     $("playerMeterLabel").textContent = cfg.playerMeterLabel;
     $("keyHint").textContent = cfg.keyHint;
-    $("modePill").textContent = camera.active ? "摄像头体感中" : "键鼠模式";
+    $("modePill").textContent = !round.server ? "本地练习" : round.server.can_rank ? "摄像头竞榜" : "练习模式";
     $("liveFeed").innerHTML = "";
     renderOpponentFace();
     buildTouchControls(cfg.id);
@@ -526,6 +688,9 @@
   }
 
   function stopGame(toLobby = false) {
+    cancelStart();
+    clearInterval(shuffle);
+    if (camera.active) { camera.stop(); updateCameraBadge(); }
     state.running = false;
     cancelAnimationFrame(state.rafId);
     if (toLobby) wipeTo(() => showView("viewLobby"));
@@ -534,14 +699,11 @@
   // ----- Game Actions -----
   function triggerPunch(side) {
     if (!state.running || state.gameId !== "punch") return;
-    const now = performance.now();
-    if (now - state.lastHitTime < 1400) state.combo++;
-    else state.combo = 1;
-    state.lastHitTime = now;
-    state.hits++;
-
+    if (!round.score.record(side, Math.floor(state.elapsed*1000))) return;
+    state.combo = round.score.combo;
+    state.hits = round.score.hits;
     const dmg = 10 + Math.min(18, state.combo * 2);
-    state.score += dmg;
+    state.score = round.score.score;
     state.oppHp = Math.max(0, state.oppHp - 3.5);
     state.bossHead.hitTimer = 0.28;
     state.bossHead.hitDir = side === "left" ? 1 : -1;
@@ -553,7 +715,7 @@
       state.bossHead.dizzyTimer = 2.0;
       spawnFloat("K.O.! +50", 320, 140, PAL.sun, 34);
       addFeed("把老板打晕一次！奖励 +50");
-      state.score += 50;
+
       window.sfx.combo();
     } else if (state.combo >= 3 && state.combo % 3 === 0) {
       window.sfx.combo();
@@ -584,11 +746,12 @@
     for (let i = state.pots.length - 1; i >= 0; i--) {
       const p = state.pots[i];
       if (!p.hit && (p.zone === zone || (Math.abs(p.x - 320) < 160 && zone === "top"))) {
+        if (!round.score.record("deflect", Math.floor(state.elapsed*1000))) break;
         p.hit = true;
         p.vx = p.zone === "left" ? -11 : p.zone === "right" ? 11 : (Math.random() > 0.5 ? 8 : -8);
         p.vy = -8;
         state.deflects++;
-        state.score += 25;
+        state.score = round.score.score;
         state.oppHp = Math.max(0, state.oppHp - 6);
         spawnSparks(p.x, p.y, PAL.plantLight, 10);
         spawnFloat("弹飞 +25", p.x, p.y - 22, PAL.sun, 24);
@@ -606,9 +769,14 @@
   // ----- Main Loop -----
   function loop(ts) {
     if (!state.running) return;
-    const dt = Math.min(0.05, (ts - state.lastFrameTs) / 1000);
+    if (document.hidden) { state.rafId = requestAnimationFrame(loop); return; }
+    const track = camera.stream?.getVideoTracks()[0];
+    if (round.input === "camera" && (!camera.active || track?.readyState !== "live" || track.muted)) markManual("mixed");
+    const dt = Math.max(0, Math.min(0.05, state.timeLeft, (ts - state.lastFrameTs) / 1000));
+    round.frameStart = Math.round(state.elapsed*1000);
     state.lastFrameTs = ts;
     state.elapsed += dt;
+    round.frameEnd = Math.round(state.elapsed*1000);
     state.timeLeft = Math.max(0, GAMES[state.gameId].duration - state.elapsed);
 
     $("hudTimer").textContent = Math.ceil(state.timeLeft);
@@ -1000,13 +1168,14 @@
 
     if (isGreen && activeStretch) {
       state.stretchSeconds += dt;
-      state.score += dt * 36;
+      round.score.record("stretch", round.frameStart, round.frameEnd);
+      state.score = round.score.score;
       state.playerMeter = Math.min(100, state.playerMeter + dt * 45);
       $("hudScore").textContent = Math.round(state.score);
       if (Math.random() < 0.22) spawnSparks(168, 215, PAL.sun, 2);
-    } else if (isRed && movingOnRed && state.cooldowns.caught <= 0) {
+    } else if (isRed && movingOnRed && state.cooldowns.caught <= 0 && round.score.record("caught", round.frameStart)) {
       state.caughtCount++;
-      state.score = Math.max(0, state.score - 25);
+      state.score = round.score.score;
       state.oppRage = Math.min(100, state.oppRage + 32);
       state.cooldowns.caught = 1.0;
       $("hudScore").textContent = Math.round(state.score);
@@ -1060,7 +1229,8 @@
     const isCalm = camera.active ? m.center < 0.2 : (state.spaceHeld || state.breathPhase !== "out");
     if (isCalm) {
       state.calmStreak += dt;
-      state.score += dt * 16;
+      round.score.record("calm", round.frameStart, round.frameEnd);
+      state.score = round.score.score;
       state.playerMeter = Math.min(100, state.playerMeter + dt * 22);
       state.oppRage = Math.min(100, state.oppRage + dt * 6);
       if (state.cooldowns.calmTick <= 0) {
@@ -1209,7 +1379,7 @@
     window.sfx.win();
 
     const cfg = GAMES[state.gameId];
-    const pct = Math.min(99, Math.max(12, Math.round(45 + state.score / 12)));
+
     let headline = "";
     let emojiRow = "";
     let stats = [];
@@ -1218,29 +1388,30 @@
       headline = `你刚暴揍了老板 ${state.hits} 拳！`;
       emojiRow = "🥊" + "💥".repeat(Math.min(5, Math.max(1, Math.floor(state.hits / 6)))) + "🔥";
       stats = [`出拳 ${state.hits} 次`, `活动 35s`];
-      state.shareText = `我刚在「Genkiplay工位小游戏」暴揍老板 ${state.hits} 拳 ${emojiRow}，击败 ${pct}% 的带薪摸鱼党，顺手松开了斜方肌。`;
+      state.shareText = `我刚在「Genkiplay工位小游戏」暴揍老板 ${state.hits} 拳 ${emojiRow}，顺手松开了斜方肌。`;
     } else if (cfg.id === "blame") {
       headline = `你成功顶飞了 ${state.deflects} 口锅！`;
       emojiRow = "🍳" + "🛡️".repeat(Math.min(5, Math.max(1, Math.floor(state.deflects / 2)))) + "✨";
       stats = [`甩飞 ${state.deflects} 锅`, `失误 ${state.misses} 次`];
-      state.shareText = `我刚在「甩锅大作战」顶飞了 ${state.deflects} 口锅 ${emojiRow}，击败 ${pct}% 的打工人！`;
+      state.shareText = `我刚在「甩锅大作战」顶飞了 ${state.deflects} 口锅 ${emojiRow}！`;
     } else if (cfg.id === "stretch") {
       headline = `你偷摸伸了 ${state.stretchSeconds.toFixed(1)} 秒懒腰！`;
       emojiRow = "🟢🙆".repeat(Math.min(3, Math.max(1, Math.floor(state.stretchSeconds / 3)))) + (state.caughtCount ? "🚨" : "😎");
       stats = [`偷伸 ${state.stretchSeconds.toFixed(1)}s`, `被抓 ${state.caughtCount} 次`];
-      state.shareText = `我在老板眼皮底下偷伸了 ${state.stretchSeconds.toFixed(1)} 秒懒腰 ${emojiRow}，击败 ${pct}% 的打工人！`;
+      state.shareText = `我在老板眼皮底下偷伸了 ${state.stretchSeconds.toFixed(1)} 秒懒腰 ${emojiRow}！`;
     } else {
       headline = `扛住了 ${state.quoteIdx + 1} 轮画饼没破防！`;
       emojiRow = "🌬️😌🧘✨";
       stats = [`冷静 ${state.calmStreak.toFixed(1)}s`, `对抗 ${state.quoteIdx + 1} 轮`];
-      state.shareText = `我刚在「对线降压」硬扛了 ${state.quoteIdx + 1} 轮画饼没破防 ${emojiRow}，击败 ${pct}% 的打工人！`;
+      state.shareText = `我刚在「对线降压」硬扛了 ${state.quoteIdx + 1} 轮画饼没破防 ${emojiRow}！`;
     }
 
     $("resultBadge").textContent = `CLEAR · ${cfg.title}`;
     $("resultTitleBadge").textContent = cfg.workerTitle;
-    $("resultScoreBig").textContent = Math.round(state.score);
+    $("resultScoreBig").textContent = round.score.score;
     $("resultHeadline").textContent = headline;
-    $("resultSub").textContent = `击败了今日 ${pct}% 的带薪摸鱼党`;
+    $("resultSub").textContent = round.server ? "正在提交成绩…" : "本地练习 · 成绩未上传";
+    $("retrySettlement")?.classList.add("hidden");
     $("shareEmojiRow").textContent = emojiRow;
     $("twistTitle").textContent = cfg.reveal.title;
     $("twistDesc").textContent = cfg.reveal.desc;
@@ -1248,7 +1419,17 @@
       .map((s) => `<span class="twist-chip">${s}</span>`)
       .join("");
 
+    $("btnCopyShare").disabled = !!round.server;
+    $("btnCopyShare").textContent = round.server ? "复制好友挑战链接" : "复制练习战绩";
+    $("shareFallback")?.classList.add("hidden");
     showView("viewResult");
+    if (camera.active) { camera.stop(); updateCameraBadge(); }
+    if (round.server) {
+      remember({id:round.server.session_id,payload:{
+        score:round.score.score, input_mode:round.input, events:round.score.events
+      }});
+      reconcile(true);
+    }
     PA.hydrateIcons($("viewResult"));
     startCelebrateAnim();
   }
@@ -1377,6 +1558,7 @@
     wipeTo(() => showView("viewLobby"));
   };
   $("btnCancelMatch").onclick = () => {
+    stopGame();
     clearTimeout(state.matchTimerId);
     wipeTo(() => showView("viewLobby"));
   };
@@ -1398,6 +1580,8 @@
   };
 
   $("btnCameraStatus").onclick = async () => {
+    if (opening) return;
+    if (state.running) markManual("mixed");
     window.sfx.unlock();
     if (camera.active) {
       camera.stop();
@@ -1427,7 +1611,7 @@
       img.src = reader.result;
       state.customFaceImg = img;
       $("matchOppAvatar").innerHTML = `<img src="${reader.result}" style="width:42px;height:42px;border:2px solid #382d32;object-fit:cover;" />`;
-      $("matchOppName").textContent = "自定义老板（本地）";
+      if (!challenge) $("matchOppName").textContent = "自定义老板（本地）";
       showToast("头像已仅在本地加载，开局会戴在对面玩家脸上！");
       renderMaskOptions();
     };
@@ -1435,17 +1619,53 @@
   };
 
   $("btnCopyShare").onclick = async () => {
+    const current = round;
+    if (current.server && !current.confirmed) return;
+    const button = $("btnCopyShare");
+    button.disabled = true;
     try {
-      await navigator.clipboard.writeText(state.shareText);
-      showToast("战绩串已复制！去群里挑衅同事吧");
+      let text = state.shareText;
+      if (current.server) {
+        current.refer ??= await api.share(current.server.session_id);
+        const link = new URL(location.pathname, location.origin);
+        link.searchParams.set("refer", current.refer);
+        text = link.href;
+      }
+      if (current !== round || state.view !== "viewResult") return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(current.server ? "挑战链接已复制" : "战绩已复制");
+      } catch {
+        const field = $("shareFallback");
+        if (!field) return showToast(text);
+        field.value = text;
+        field.classList.remove("hidden");
+        field.select();
+        showToast("请手动复制");
+      }
     } catch {
-      showToast(state.shareText, 3500);
+      showToast("暂时无法创建链接，请稍后重试");
+    } finally {
+      if (current === round) button.disabled = false;
     }
   };
 
+  document.addEventListener("visibilitychange", () => {
+    if (state.running) state.lastFrameTs = performance.now();
+  });
+  function markManual(mode) {
+    if (state.running && round.input !== mode) {
+      round.input = "mixed";
+      $("modePill").textContent = "混合练习";
+    }
+  }
+  $("touchControls").addEventListener("pointerdown", e => markManual(e.pointerType === "touch" ? "touch" : "mouse"));
   // Keyboard controls
   window.addEventListener("keydown", (e) => {
     if (!state.running) return;
+    if (state.gameId === "punch" && ["KeyA","KeyD"].includes(e.code) ||
+        state.gameId === "blame" && ["ArrowLeft","ArrowRight","ArrowUp"].includes(e.code) ||
+        ["stretch","calm"].includes(state.gameId) && e.code === "Space") markManual("keyboard");
     if (e.code === "KeyA" && state.gameId === "punch") triggerPunch("left");
     if (e.code === "KeyD" && state.gameId === "punch") triggerPunch("right");
     if (e.code === "ArrowLeft" && state.gameId === "blame") triggerBlameSwing("left");
@@ -1464,5 +1684,6 @@
   PA.hydrateIcons();
   updateCameraBadge();
   window.OfficeLobby.init($("officeCanvas"));
+  if (pending && api) api.init().then(()=>reconcile()).catch(()=>showToast("上局待确认，请刷新大厅"));
   window.OfficeLobby.start();
 })();

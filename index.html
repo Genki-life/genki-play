@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GenkiPlay · Pixel Art</title>
   <link rel="stylesheet" href="./styles.css" />
@@ -263,6 +264,8 @@
         <h2 id="resultHeadline">你刚暴揍了老板 38 拳！</h2>
         <div class="result-sub" id="resultSub">击败了今日 91% 的带薪摸鱼党</div>
 
+        <button id="retrySettlement" class="px-btn hidden">核对上局成绩</button>
+        <input id="shareFallback" class="hidden" readonly aria-label="挑战链接">
         <div class="share-ticket">
           <div class="share-emoji-row" id="shareEmojiRow">🥊💥🔥</div>
           <button class="px-btn sun" id="btnCopyShare">
@@ -336,6 +339,7 @@
   <script src="./office-lobby.js"></script>
   <script src="./lobby-api.js"></script>
   <script src="./pixel-lobby.js"></script>
+  <script src="./round.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const Score=require('../round.js')
+test('punch combos, per-side cooldown, 29th bonus and cap',()=>{
+ const r=new Score('punch')
+ for(let t=0;t<35000;t+=340){
+   assert.ok(r.record('left',t))
+   assert.ok(!r.record('left',t))
+   assert.ok(r.record('right',t))
+ }
+ assert.equal(r.score,6046)
+ assert.ok(!r.record('right',35000))
+})
+test('deflect only after a pot has spawned',()=>{
+ const r=new Score('blame')
+ assert.ok(!r.record('deflect',599))
+ assert.ok(r.record('deflect',600))
+ assert.ok(!r.record('deflect',1200))
+ assert.ok(r.record('deflect',2435))
+ assert.equal(r.score,50)
+})
+test('stretch rounds once and applies a zero floor on each catch',()=>{
+ const r=new Score('stretch')
+ assert.ok(r.record('stretch',0,100))
+ assert.ok(r.record('caught',100))
+ assert.ok(!r.record('caught',200))
+ assert.ok(r.record('stretch',100,200))
+ assert.ok(r.record('stretch',200,550))
+ assert.equal(r.score,16)
+ assert.equal(r.events.length,3)
+})
+test('calm coalesces frames and rejects overlapping intervals',()=>{
+ const r=new Score('calm')
+ for(let t=0;t<36000;t+=10)assert.ok(r.record('calm',t,t+10))
+ assert.equal(r.events.length,1)
+ assert.equal(r.score,576)
+ assert.ok(!r.record('calm',35999,36000))
+})

@@ -260,7 +260,7 @@ ui.innerHTML = `
  </div>
  <section class="gp-archive" id="weeklyArchive" aria-labelledby="archiveTitle">
   <div class="gp-wrap">
-   <header class="archive-header"><h2 id="archiveTitle">Weekly Archive</h2><span>Past cycles · Local practice</span></header>
+   <header class="archive-header"><h2 id="archiveTitle">Weekly Archive</h2><span>Past cycles · Practice</span></header>
    <div class="archive-rows">${archive.map((game,i)=>`<div class="archive-cover" data-key="${game.id}" data-art="game${i}"></div>`).join('')}</div>
   </div>
  </section>
@@ -498,6 +498,7 @@ const engines=new Map(['punch','blame','stretch','calm'].map((key,i)=>[
 ]))
 const labels=new Map([['punch','Calendar Boxer'],...archive.map(game=>[game.id,game.title])])
 const api=window.LobbyAPI
+const installed=new Map()
 const find=selector=>ui.querySelector(selector)
 const rows=find('.archive-rows'),side=find('.gp-rank ol'),me=find('.your-rank strong')
 const play=zone('punch'),boardButton=zone('ranks'),retry=$('refreshLobby')
@@ -593,7 +594,7 @@ function setFeatured(game,offline=false){
  play.replaceChildren(element('i'),enabled?'Play now ':'Unavailable')
  if(enabled)play.append(element('small',key==='calm'?'(36s)':'(35s)'))
  find('.input-note').textContent=!game?'Check back soon':!key?'Game not installed':
-  !enabled?'Game unavailable':game.can_rank?'Camera eligible · Scores not submitted':'Practice only · No ranking'
+  !enabled?'Game unavailable':game.can_rank?'Camera ranked · Keyboard practice':'Practice only · No ranking'
  play.onclick=()=>{if(enabled)startGame(key)}
 }
 function archiveRow(game){
@@ -609,11 +610,15 @@ function archiveRow(game){
  button.disabled=!key||!game.playable
  if(key&&!game.playable)button.textContent='Unavailable'
  button.onclick=()=>startGame(key)
- row.append(cover,name,element('p','Local practice · No ranking','archive-top'),button)
+ row.append(cover,name,element('p','Practice · No ranking','archive-top'),button)
  return row
 }
 async function details(item){
- try{return await api.game(item)}
+ try{
+  const detail=await api.game(item)
+  if(engines.has(detail.game_id))installed.set(engines.get(detail.game_id),detail)
+  return detail
+ }
  catch{return {...item,playable:false,can_rank:false}}
 }
 async function addArchive(page,offset,version){
@@ -648,6 +653,7 @@ function countdown(){
 async function refresh(){
  if(loading)return
  loading=true
+ installed.clear()
  const version=++epoch
  retry.disabled=boardButton.disabled=play.disabled=titleButton.disabled=true
  retry.textContent='Loading…'
@@ -707,12 +713,51 @@ async function refresh(){
  }
 }
 retry.onclick=refresh
-refresh()
+async function openInvitation(refer){
+ const close=element('button','Back to lobby')
+ close.onclick=()=>dialog.close()
+ const title=element('h2','Challenge')
+ title.id='boardTitle'
+ const note=element('p','Loading challenge…')
+ dialog.replaceChildren(title,note,close)
+ dialog.showModal()
+ try{
+  const target=await api.target(refer)
+  if(!dialog.open||!note.isConnected)return
+  const key=engines.get(target.game_id)
+  const game=installed.get(key)
+  title.textContent=labels.get(key)||'Challenge'
+  const opponent=element('div',null,'pk-opponent')
+  opponent.append(avatar(target.avatar_url),element('span',target.nickname||'Guest'),element('strong',formatScore(target.score)+' '+target.unit))
+  note.before(opponent)
+  if(!game?.playable||!target.can_challenge||target.version_id!==game.version_id){
+   note.textContent='This game version is unavailable.'
+   return
+  }
+  note.textContent=!target.can_compare?'Scoring changed. Play without comparison.':
+    target.can_rank?'Webcam required for ranked challenges.':'Practice challenge · No weekly ranking'
+  const accept=element('button',target.can_compare?'Challenge':'Practice')
+  accept.onclick=()=>{
+   dialog.close()
+   ui.dispatchEvent(new CustomEvent('challenge',{bubbles:true,detail:{key,refer,target}}))
+  }
+  close.before(accept)
+ }catch(e){
+  note.textContent=e.status===404?'This invitation has expired.':'Challenge unavailable. Please try again later.'
+ }
+}
+const invitation=new URLSearchParams(location.search).get('refer')
+if(invitation){
+ const clean=new URL(location.href)
+ clean.searchParams.delete('refer')
+ history.replaceState(null,'',clean)
+}
+refresh().then(()=>{if(invitation)openInvitation(invitation)})
 setInterval(countdown,10000)
 titleButton.onclick=e=>{
  if(e.pointerType==='touch')hintAtTitle()
  else zone('punch').click()
 }
 new MutationObserver(sync).observe($('cameraDot'),{attributes:true})
-window.OfficeLobby={init(){lobby.classList.add('arcade')},start:sync,stop(){hide();dialog.close()},setHovered(){}}
+window.OfficeLobby={game:key=>installed.get(key),refresh,init(){lobby.classList.add('arcade')},start:sync,stop(){hide();dialog.close()},setHovered(){}}
 })()
